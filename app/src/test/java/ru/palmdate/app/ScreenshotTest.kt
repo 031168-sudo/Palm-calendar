@@ -80,6 +80,16 @@ internal object Sample {
         ev(10, "Написать: Сергей Кузнецов", at(2, 10), 15, EventType.MAIL, sergey,
             mail = MailInfo(MailKind.NEW, peerName = "Сергей Кузнецов", peerAddr = "sergey@x.ru")),
         ev(11, "Задача: продлить домен", at(3, 12), 30, EventType.TASK, outcome = Outcome.DONE),
+        // Многодневные: «весь день» тянется полосой, событие со временем идёт по дням в сетке часов
+        PalmEvent(
+            eventId = 13, title = "Выезд: Командировка", start = today.plusDays(1).atStartOfDay(),
+            end = today.plusDays(4).atStartOfDay(), allDay = true, type = EventType.TRIP,
+            contact = null, note = null, color = GREEN, calendarName = "Работа", accountName = "me@gmail.com",
+            calendarId = 1, instanceStart = 13000, hasAlarm = true,
+        ),
+        ev(14, "Проект: внедрение", at(1, 22), 0, EventType.TASK, color = RED).copy(
+            end = today.plusDays(3).atTime(11, 0), hasAlarm = true,
+        ),
     )
 
     val calendars = listOf(

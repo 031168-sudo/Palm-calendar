@@ -220,7 +220,8 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
 
     /** Правка из подробностей: название, время, заметка. */
     fun setTitle(e: PalmEvent, title: String) = launchSafe { backend.setTitle(e.eventId, title) }
-    fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: DeleteScope = DeleteScope.ALL) = launchSafe { backend.setTime(e, start, minutes, scope) }
+    fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope = DeleteScope.ALL) =
+        launchSafe { backend.setTime(e, start, end, allDay, scope) }
     fun setNote(e: PalmEvent, note: String?) = launchSafe { backend.setNote(e.eventId, note) }
 
     /* ---- Выезд: адрес и документы ---- */
@@ -265,18 +266,23 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
      */
     fun followUp(e: PalmEvent, start: LocalDateTime) {
         val type = e.type ?: EventType.OTHER
-        val minutes = if (e.allDay) 0 else minutesBetween(e.start, e.end).toInt().coerceAtLeast(5)
         val cal = e.calendarId.takeIf { it >= 0 } ?: lastCalendarId() ?: return
+        val end = if (e.allDay) {
+            start.toLocalDate().plusDays(e.allDayDays().toLong()).atStartOfDay()
+        } else {
+            start.plusMinutes(minutesBetween(e.start, e.end).coerceAtLeast(5))
+        }
         create(
             NewEvent(
                 type = type,
                 contact = e.contact,
                 title = if (e.type == null) e.title else null,
-                start = start,
-                minutes = minutes,
+                start = if (e.allDay) start.toLocalDate().atStartOfDay() else start,
+                end = end,
+                allDay = e.allDay,
                 note = null,
                 calendarId = cal,
-                reminders = if (minutes == 0) CurrentSettings.current.allDayReminders
+                reminders = if (e.allDay) CurrentSettings.current.allDayReminders
                 else CurrentSettings.current.remindersFor(type),
                 mail = e.mail?.copy(hasDraft = false),
             ),

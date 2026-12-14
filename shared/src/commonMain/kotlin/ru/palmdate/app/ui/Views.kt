@@ -127,16 +127,21 @@ fun AgendaView(
 
 private val HOUR_H = 40.dp
 
+private data class TimedSeg(val e: PalmEvent, val s: LocalDateTime, val en: LocalDateTime)
+private data class AllDaySpan(val e: PalmEvent, val from: Int, val to: Int, val lane: Int)
+
 /** Раскладка пересекающихся событий по дорожкам внутри дня. */
-private fun lanes(events: List<PalmEvent>): List<Pair<PalmEvent, Pair<Int, Int>>> {
-    val sorted = events.sortedBy { it.start }
+private fun lanes(segs: List<TimedSeg>): List<Pair<TimedSeg, Pair<Int, Int>>> {
+    val sorted = segs.sortedBy { it.s }
     val laneEnds = ArrayList<LocalDateTime>()
-    val placed = sorted.map { e ->
-        val lane = laneEnds.indexOfFirst { !it.isAfter(e.start) }.let { if (it < 0) laneEnds.size.also { laneEnds += e.end } else it.also { laneEnds[it] = e.end } }
-        e to lane
+    val placed = sorted.map { seg ->
+        val lane = laneEnds.indexOfFirst { !it.isAfter(seg.s) }.let {
+            if (it < 0) laneEnds.size.also { laneEnds += seg.en } else it.also { laneEnds[it] = seg.en }
+        }
+        seg to lane
     }
     val total = laneEnds.size.coerceAtLeast(1)
-    return placed.map { (e, lane) -> e to (lane to total) }
+    return placed.map { (seg, lane) -> seg to (lane to total) }
 }
 
 /**
@@ -179,7 +184,7 @@ fun WeekView(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     (if (s.type == EventType.MAIL) s.displayTitle else s.contact?.name ?: s.displayTitle) + "  " +
-                        (if (s.allDay) s.start.toLocalDate().pretty() else "${s.start.toLocalDate().pretty()}, ${s.start.format(HM)}–${s.end.format(HM)}"),
+                        eventWhenText(s.start, s.end, s.allDay),
                     style = Palm.body, color = Palm.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -206,20 +211,52 @@ fun WeekView(
             }
         }
 
-        // Ряд событий на весь день
+        // Ряд событий на весь день: одна полоса тянется через все занятые дни (как баннер в Palm)
         val allDay = events.filter { it.allDay }
-        if (allDay.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 2.dp)) {
-                Spacer(Modifier.width(40.dp))
-                days.forEach { d ->
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        allDay.on(d).take(2).forEach { e ->
-                            Box(
-                                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(2.dp))
-                                    .background(Color(e.color))
-                                    .clickable { if (selected == e) onEvent(e) else selected = e },
-                            )
-                        }
+        val allDaySpans: List<AllDaySpan> = if (allDay.isEmpty()) emptyList() else {
+            val firstWeekDay = days.first()
+            val lastWeekDay = days.last()
+            val laneEnds = ArrayList<Int>()
+            allDay.mapNotNull { e ->
+                val fromDate = if (e.start.toLocalDate() < firstWeekDay) firstWeekDay else e.start.toLocalDate()
+                val lastDay = e.lastDay()
+                val toDate = if (lastDay > lastWeekDay) lastWeekDay else lastDay
+                if (toDate < fromDate) return@mapNotNull null
+                val from = days.indexOf(fromDate)
+                val to = days.indexOf(toDate)
+                if (from < 0 || to < 0) null else AllDaySpan(e, from, to, 0)
+            }.sortedWith(compareBy({ it.from }, { -(it.to - it.from) })).map { raw ->
+                val lane = laneEnds.indexOfFirst { it < raw.from }.let { i ->
+                    if (i < 0) laneEnds.size.also { laneEnds += raw.to } else i.also { laneEnds[it] = raw.to }
+                }
+                raw.copy(lane = lane)
+            }.filter { it.lane < 2 }
+        }
+        if (allDaySpans.isNotEmpty()) {
+            val rowH = 16.dp
+            val lanesCount = allDaySpans.maxOf { it.lane } + 1
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 2.dp).height(rowH * lanesCount)) {
+                val labelW = 40.dp
+                val colW = (maxWidth - labelW) / 7
+                allDaySpans.forEach { sp ->
+                    val isSel = selected == sp.e
+                    Box(
+                        Modifier
+                            .offset(x = labelW + colW * sp.from, y = rowH * sp.lane)
+                            .width(colW * (sp.to - sp.from + 1))
+                            .height(rowH)
+                            .padding(horizontal = 1.dp, vertical = 1.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Color(sp.e.color).copy(alpha = if (isSel) 1f else 0.82f))
+                            .then(if (isSel) Modifier.border(BorderStroke(2.dp, Palm.ink), RoundedCornerShape(3.dp)) else Modifier)
+                            .clickable { if (isSel) onEvent(sp.e) else selected = sp.e }
+                            .padding(horizontal = 4.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(
+                            sp.e.displayTitle, style = Palm.small.copy(fontSize = 10.sp), color = Color.White,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -258,11 +295,17 @@ fun WeekView(
                     }
                     val colW = maxWidth
                     val dayStart = d.atTime(firstHour, 0)
-                    lanes(timed.on(d)).forEach { (e, laneInfo) ->
+                    val dayEnd = d.plusDays(1).atStartOfDay()
+                    val segs = timed.on(d).mapNotNull { e ->
+                        val s = if (e.start.isAfter(dayStart)) e.start else dayStart
+                        val en = if (e.end.isBefore(dayEnd)) e.end else dayEnd
+                        if (en.isAfter(s)) TimedSeg(e, s, en) else null
+                    }
+                    lanes(segs).forEach { (seg, laneInfo) ->
+                        val e = seg.e
                         val (lane, total) = laneInfo
-                        val startMin = minutesBetween(dayStart, maxOf(e.start, dayStart))
-                            .coerceAtLeast(0)
-                        val endMin = minutesBetween(dayStart, minOf(e.end, d.plusDays(1).atStartOfDay()))
+                        val startMin = minutesBetween(dayStart, seg.s).coerceAtLeast(0)
+                        val endMin = minutesBetween(dayStart, seg.en)
                             .coerceAtMost(hours.count() * 60L)
                         val top = HOUR_H * (startMin / 60f)
                         val h = (HOUR_H * ((endMin - startMin).coerceAtLeast(20) / 60f))

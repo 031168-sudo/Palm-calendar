@@ -148,6 +148,24 @@ class LogicTest {
         assertTrue(!event("Иван", EventType.BIRTHDAY).copy(fromContacts = true).iconTogglesDone)
     }
 
+    @Test fun multiDayEvents() {
+        val s = LocalDateTime(2026, 12, 15, 22, 0)
+        val timed = PalmEvent(
+            eventId = 1, title = "Проект", start = s, end = s.plusDays(2).withHour(11),
+            allDay = false, type = null, contact = null, note = null, color = 0,
+        )
+        assertEquals(listOf(15, 16, 17), timed.days().map { it.dayOfMonth })
+        assertEquals(17, timed.lastDay().dayOfMonth)
+
+        val allDay = timed.copy(start = LocalDateTime(2026, 12, 15, 0, 0), end = LocalDateTime(2026, 12, 18, 0, 0), allDay = true)
+        assertEquals(listOf(15, 16, 17), allDay.days().map { it.dayOfMonth })
+        assertEquals(3, allDay.allDayDays())
+        assertEquals("Вт, 15 дек — Чт, 17 дек, весь день", ru.palmdate.app.ui.eventWhenText(allDay.start, allDay.end, true))
+        assertEquals("Вт, 15 дек, 22:00 – Чт, 17 дек, 11:00", ru.palmdate.app.ui.eventWhenText(timed.start, timed.end, false))
+        assertEquals("до 11:00", ru.palmdate.app.str("until_time", ru.palmdate.app.ui.eventEndText(s.withHour(10), s.withHour(11))))
+        assertEquals("до 17 дек, 11:00", ru.palmdate.app.str("until_time", ru.palmdate.app.ui.eventEndText(timed.start, timed.end)))
+    }
+
     @Test fun shortTitles() {
         assertEquals("Иван", event("Звонок: Иван", EventType.CALL).shortTitle)
         assertEquals("", event("Задача", EventType.TASK).shortTitle)

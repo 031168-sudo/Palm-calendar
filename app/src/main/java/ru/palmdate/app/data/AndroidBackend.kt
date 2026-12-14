@@ -48,7 +48,8 @@ class AndroidBackend(
     override suspend fun setRepeat(e: PalmEvent, rrule: String?) = repo.setRepeat(e, rrule)
     override fun setTitle(eventId: Long, title: String) = repo.setTitle(eventId, title)
     override fun setNote(eventId: Long, note: String?) = repo.setNote(eventId, note)
-    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: DeleteScope) = repo.setTime(e, start, minutes, scope)
+    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope) =
+        repo.setTime(e, start, end, allDay, scope)
     override fun reminders(eventId: Long): List<Int> = repo.reminders(eventId)
     override fun setReminders(eventId: Long, minutes: List<Int>) = repo.setReminders(eventId, minutes)
     override suspend fun deleteOne(e: PalmEvent) = repo.deleteOne(e)

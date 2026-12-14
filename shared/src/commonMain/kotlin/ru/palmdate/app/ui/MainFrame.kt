@@ -540,19 +540,21 @@ private fun DayBody(
     onIcon: (PalmEvent) -> Unit,
     onEvent: (PalmEvent) -> Unit,
 ) {
-    val timed = events.filter { !it.allDay }
+    val dayStart = date.atStartOfDay()
+    val dayEnd = date.plusDays(1).atStartOfDay()
+    val timed = events.filter { !it.allDay && it.start.isBefore(dayEnd) && it.end.isAfter(dayStart) }
     // Адаптивный «День»: мало событий — название показываем целиком (до 3 строк), много — одной строкой
     val titleLines = when {
         timed.size <= 3 -> 3
         timed.size <= 6 -> 2
         else -> 1
     }
-    val byHour = timed.groupBy { if (it.start.toLocalDate() < date) 0 else it.start.hour }
+    val byHour = timed.groupBy { e -> if (e.start.isAfter(dayStart)) e.start.hour else 0 }
     // Показываем все 24 часа; рабочие часы (из настроек) — обычным пунктиром, нерабочие — бледно-зелёным
     val settings = ru.palmdate.app.data.CurrentSettings.current
     val first = 0
     val last = 23
-    val allDayEvents = events.filter { it.allDay }
+    val allDayEvents = events.filter { it.allDay && !it.start.toLocalDate().isAfter(date) && !it.lastDay().isBefore(date) }
     val rows: List<DayRow> = (first..last).map { DayRow.Slot(it, byHour[it].orEmpty()) }
 
     val isToday = date == LocalDate.now()
@@ -565,13 +567,12 @@ private fun DayBody(
 
     // Длительность событий: дорожки слева от плашек и бледная заливка (как скобка длительности в Palm)
     val band = settings.durationBand
-    val dayStart = date.atStartOfDay()
     fun minutesOf(dt: LocalDateTime) = minutesBetween(dayStart, dt).toInt().coerceIn(0, 1440)
     class Ev(val e: PalmEvent, val s: Int, val en: Int, val lane: Int)
     val laneEnds = ArrayList<Int>()
     val evs = timed.sortedBy { it.start }.map { e ->
-        val st = minutesOf(e.start)
-        val en = minutesOf(e.end)
+        val st = minutesOf(if (e.start.isAfter(dayStart)) e.start else dayStart)
+        val en = minutesOf(if (e.end.isBefore(dayEnd)) e.end else dayEnd)
         var lane = laneEnds.indexOfFirst { it <= st }
         if (lane < 0) { laneEnds += 0; lane = laneEnds.size - 1 }
         laneEnds[lane] = maxOf(en, st + 1)
@@ -616,15 +617,16 @@ private fun DayBody(
                     val hourStart = row.hour * 60
                     val hourEnd = hourStart + 60
                     // Время начала каждой строки часа: сама «пустая» строка часа (если нужна) и события
-                    val startsOnHour = row.events.firstOrNull()?.start?.minute == 0
+                    val segStartOf = { e: PalmEvent -> if (e.start.isAfter(dayStart)) e.start else dayStart }
+                    val startsOnHour = row.events.firstOrNull()?.let { segStartOf(it).minute == 0 } ?: false
                     val needEmpty = row.events.isEmpty() || !startsOnHour
-                    val evTimes = row.events.map { if (it.start.toLocalDate() < date) hourStart else it.start.hour * 60 + it.start.minute }
+                    val evTimes = row.events.map { e -> minutesBetween(dayStart, segStartOf(e)).toInt().coerceIn(0, 1440) }
                     val times = (if (needEmpty) listOf(hourStart) else emptyList()) + evTimes
                     fun next(i: Int) = if (i + 1 < times.size) times[i + 1] else hourEnd
                     if (needEmpty) EmptyLine(label, hl, rule, decorFor(times[0], next(0))) { onSlot(row.hour) }
                     row.events.forEachIndexed { i, e ->
                         val ti = i + (if (needEmpty) 1 else 0)
-                        val t = if (e.start.minute == 0 && i == 0) label else e.start.format(HM)
+                        val t = segStartOf(e).format(HM)
                         EventLine(e, t, hl && i == 0 && startsOnHour, onIcon, onEvent, ruleColor = rule, decor = decorFor(times[ti], next(ti)), titleLines = titleLines)
                     }
                 }

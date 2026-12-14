@@ -2,6 +2,7 @@ package ru.palmdate.app.model
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
 import ru.palmdate.app.time.*
 
 // События, как их показывают экраны, и то, что собирает окно «Новое»: общий код для Android и iOS.
@@ -72,12 +73,23 @@ data class PalmEvent(
     val iconTogglesDone: Boolean
         get() = !fromContacts && (type == null || type == EventType.TASK || type == EventType.OTHER)
 
-    /** Дни, которые занимает событие (для недели, месяца, года). */
-    fun days(): List<LocalDate> {
+    /** Последний день, который занимает событие (у «весь день» конец — начало следующего дня). */
+    fun lastDay(): LocalDate {
         val first = start.toLocalDate()
         val endExclusive = end.minusNanos(1)
-        val last = if (endExclusive.isBefore(start)) first else endExclusive.toLocalDate()
-        return generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
+        return if (endExclusive.isBefore(start)) first else endExclusive.toLocalDate()
+    }
+
+    /** Дни, которые занимает событие (для недели, месяца, года). */
+    fun days(): List<LocalDate> {
+        val last = lastDay()
+        return generateSequence(start.toLocalDate()) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
+    }
+
+    /** Сколько дней занимает событие «весь день» (конец — начало следующего дня за последним). */
+    fun allDayDays(): Int {
+        val n = start.toLocalDate().daysUntil(end.toLocalDate())
+        return if (n < 1) 1 else n.toInt()
     }
 }
 
@@ -85,12 +97,20 @@ data class PalmEvent(
 /** Файл, прикреплённый при создании события: ссылка из выбора файла и подпись (Билет, Бронь…). */
 data class NewFile(val uri: String, val label: String)
 
+/** Последний день события «весь день» по началу и концу (конец — начало дня после последнего). */
+fun allDayLastDate(start: LocalDateTime, endExclusive: LocalDateTime): LocalDate {
+    val first = start.toLocalDate()
+    val last = endExclusive.toLocalDate().minusDays(1)
+    return if (last < first) first else last
+}
+
 data class NewEvent(
     val type: EventType,
     val contact: ContactRef?,
     val title: String?,
     val start: LocalDateTime,
-    val minutes: Int,
+    val end: LocalDateTime,      // для «весь день» — начало дня после последнего
+    val allDay: Boolean,
     val note: String?,
     val calendarId: Long,
     val reminders: List<Int>,

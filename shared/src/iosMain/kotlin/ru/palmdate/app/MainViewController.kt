@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import platform.UIKit.UIViewController
 import ru.palmdate.app.time.now
 import ru.palmdate.app.time.plusDays
+import ru.palmdate.app.time.plusMinutes
 import ru.palmdate.app.data.AppSettings
 import ru.palmdate.app.data.CurrentSettings
 import ru.palmdate.app.model.L10n
@@ -64,10 +65,14 @@ private fun seedDemo(backend: EventKitBackend) {
         val today = kotlinx.datetime.LocalDate.now()
         if (backend.eventsBetween(today, today.plusDays(1)).isNotEmpty()) return@launch
         val cal = backend.allCalendars().firstOrNull { it.writable }?.id ?: return@launch
-        fun ev(type: ru.palmdate.app.model.EventType, title: String, h: Int, min: Int) = ru.palmdate.app.model.NewEvent(
-            type = type, contact = null, title = title, start = kotlinx.datetime.LocalDateTime(today.year, today.monthNumber, today.dayOfMonth, h, min),
-            minutes = min.let { 30 }, note = null, calendarId = cal, reminders = listOf(10),
-        )
+        fun ev(type: ru.palmdate.app.model.EventType, title: String, h: Int, min: Int): ru.palmdate.app.model.NewEvent {
+            val start = kotlinx.datetime.LocalDateTime(today.year, today.monthNumber, today.dayOfMonth, h, min)
+            return ru.palmdate.app.model.NewEvent(
+                type = type, contact = null, title = title, start = start,
+                end = start.plusMinutes(30), allDay = false,
+                note = null, calendarId = cal, reminders = listOf(10),
+            )
+        }
         backend.create(ev(ru.palmdate.app.model.EventType.CALL, "Иван Петров", 10, 0))
         backend.create(ev(ru.palmdate.app.model.EventType.MEETING, "Ольга Смирнова", 14, 0))
         backend.create(ev(ru.palmdate.app.model.EventType.TASK, "отправить отчёт", 16, 30))

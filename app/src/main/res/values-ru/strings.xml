@@ -49,6 +49,7 @@
     <string name="create_for_time">Создать на это время</string>
     <string name="created_at">Создано: %s</string>
     <string name="date_all_day">%s, весь день</string>
+    <string name="date_all_day_range">%1$s — %2$s, весь день</string>
     <string name="day_pane_hint">Нажмите на событие — здесь появятся подробности, итог и история человека</string>
     <string name="day_tabletop_hint">Нажмите на событие вверху — здесь появятся подробности</string>
     <string name="delete">Удалить</string>

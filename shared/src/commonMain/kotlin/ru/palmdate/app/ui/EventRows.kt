@@ -204,7 +204,12 @@ fun EventLine(
                                 add(str(if (m.kind == MailKind.REPLY) "mail_from" else "mail_to_peer", m.peer ?: ""))
                             } else e.typeLabel?.let { add(it) }
                         }
-                        if (!e.allDay && e.end.isAfter(e.start)) add(str("until_time", e.end.format(HM)))
+                        if (e.allDay) {
+                            val last = e.lastDay()
+                            if (last > e.start.toLocalDate()) add(str("until_time", last.dayMonth()))
+                        } else if (e.end.isAfter(e.start)) {
+                            add(str("until_time", eventEndText(e.start, e.end)))
+                        }
                         if (e.outcome == null) e.note?.let { add(it.lineSequence().first()) }
                     }.joinToString(" · ")
                     val repeats = e.recurring && !e.fromContacts

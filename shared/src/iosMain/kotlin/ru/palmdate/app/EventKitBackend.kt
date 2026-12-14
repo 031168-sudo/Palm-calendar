@@ -395,7 +395,7 @@ class EventKitBackend : AppBackend {
         val ev = EKEvent.eventWithEventStore(store)
         ev.calendar = calendarFor(e.calendarId) ?: store.defaultCalendarForNewEvents
         ev.title = titleFor(e)
-        applyTime(ev, e.start, e.minutes)
+        applyTime(ev, e.start, e.end, e.allDay)
         ev.notes = compose(null, e.note, makeMarker(e.type, e.contact?.lookupKey, e.contact?.phone, mailMarker(e.mail)))
         ev.location = e.place?.takeIf { it.isNotBlank() }
         e.reminders.forEach { ev.addAlarm(EKAlarm.alarmWithRelativeOffset(-it * 60.0)) }
@@ -404,15 +404,18 @@ class EventKitBackend : AppBackend {
         return idOf(ev)
     }
 
-    private fun applyTime(ev: EKEvent, start: LocalDateTime, minutes: Int) {
-        if (minutes == 0) {
+    private fun applyTime(ev: EKEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean) {
+        if (allDay) {
+            val first = start.toLocalDate()
+            val lastExclusive = end.toLocalDate().let { if (it > first) it else first.plusDays(1) }
             ev.allDay = true
-            ev.startDate = start.date.atStartOfDay().toNs()
-            ev.endDate = start.date.atStartOfDay().plusMinutes(24 * 60 - 1).toNs()
+            ev.startDate = first.atStartOfDay().toNs()
+            ev.endDate = lastExclusive.atStartOfDay().minusMinutes(1).toNs()
         } else {
             ev.allDay = false
+            val e = if (end.isAfter(start)) end else start.plusMinutes(5)
             ev.startDate = start.toNs()
-            ev.endDate = start.plusMinutes(minutes).toNs()
+            ev.endDate = e.toNs()
         }
     }
 
@@ -437,11 +440,11 @@ class EventKitBackend : AppBackend {
         ev.notes = compose(outcomeOf(n), note, markerOf(n))
     }
 
-    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: ru.palmdate.app.model.DeleteScope) {
+    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: ru.palmdate.app.model.DeleteScope) {
         val ev = occurrence(e) ?: return
         val whole = e.recurring && scope == ru.palmdate.app.model.DeleteScope.ALL
         if (!whole) {
-            applyTime(ev, start, minutes)
+            applyTime(ev, start, end, allDay)
             // Только этот раз — исключение в серии; этот и следующие (или одиночное) — с этого раза
             val span = if (e.recurring && scope == ru.palmdate.app.model.DeleteScope.ONE) EKSpan.EKSpanThisEvent else EKSpan.EKSpanFutureEvents
             store.saveEvent(ev, span, true, null)
@@ -451,7 +454,7 @@ class EventKitBackend : AppBackend {
         val m = master(e.eventId) ?: ev
         val masterStart = m.startDate!!.timeIntervalSince1970
         val oldOcc = ev.startDate!!.timeIntervalSince1970
-        applyTime(ev, start, minutes) // выставляет «весь день», начало и конец этого раза
+        applyTime(ev, start, end, allDay) // выставляет «весь день», начало и конец этого раза
         val delta = ev.startDate!!.timeIntervalSince1970 - oldOcc
         val len = ev.endDate!!.timeIntervalSince1970 - ev.startDate!!.timeIntervalSince1970
         m.allDay = ev.allDay

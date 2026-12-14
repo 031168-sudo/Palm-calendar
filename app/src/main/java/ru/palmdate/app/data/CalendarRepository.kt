@@ -542,7 +542,10 @@ class CalendarRepository(
                 val tz = if (c.getInt(2) == 1) ZoneOffset.UTC else zone
                 var d = Instant.ofEpochMilli(c.getLong(0)).atZone(tz).toLocalDate().toKx()
                 val last = Instant.ofEpochMilli(maxOf(c.getLong(0), c.getLong(1) - 1)).atZone(tz).toLocalDate().toKx()
-                while (!d.isAfter(last) && d.isBefore(toExclusive)) { days += d; d = d.plusDays(1) }
+                while (!d.isAfter(last) && d.isBefore(toExclusive)) {
+                    if (!d.isBefore(from)) days += d
+                    d = d.plusDays(1)
+                }
             }
         }
         if (SettingsStore.current.birthdaysShown) contacts.birthdays().forEach { b ->
@@ -569,28 +572,33 @@ class CalendarRepository(
             else -> e.type.label
         }
         val desc = withMarker(e.note, e.type, e.contact?.lookupKey, e.contact?.phone, mailMarker(e.mail))
+        val allDay = e.allDay
+        val firstDate = e.start.toLocalDate()
+        val allDayCount = if (allDay) allDayDays(firstDate, e.end.toLocalDate()) else 0
+        val lastDateExclusive = firstDate.plusDays(allDayCount.toLong())
+        val startMs = if (allDay) firstDate.startOfDayUtcMillis()
+        else e.start.toJava().atZone(zone).toInstant().toEpochMilli()
+        val lengthMs = if (allDay) allDayCount * 86_400_000L else timedLengthMs(e.start, e.end)
 
         val values = ContentValues().apply {
             put(Events.CALENDAR_ID, e.calendarId)
             put(Events.TITLE, title)
             put(Events.DESCRIPTION, desc)
-            if (e.minutes == 0) { // событие на весь день (например, день рождения)
-                val d = e.start.toLocalDate()
+            if (allDay) { // событие на весь день (например, день рождения)
                 put(Events.ALL_DAY, 1)
                 put(Events.EVENT_TIMEZONE, "UTC")
-                put(Events.DTSTART, d.startOfDayUtcMillis())
-                put(Events.DTEND, d.plusDays(1).startOfDayUtcMillis())
+                put(Events.DTSTART, startMs)
+                put(Events.DTEND, lastDateExclusive.startOfDayUtcMillis())
             } else {
-                val start = e.start.toJava().atZone(zone).toInstant().toEpochMilli()
                 put(Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
-                put(Events.DTSTART, start)
-                put(Events.DTEND, start + e.minutes * 60_000L)
+                put(Events.DTSTART, startMs)
+                put(Events.DTEND, startMs + lengthMs)
             }
             // Повтор: у повторяющегося события вместо конца — длительность
             e.rrule?.let { rule ->
                 remove(Events.DTEND)
                 put(Events.RRULE, rule)
-                put(Events.DURATION, if (e.minutes == 0) "P1D" else "P${e.minutes * 60}S")
+                put(Events.DURATION, if (allDay) "P${allDayCount}D" else secDuration(lengthMs))
             }
             put(Events.HAS_ALARM, if (e.reminders.isEmpty()) 0 else 1)
             // Адрес выезда — в поле «Место» календаря: видно в Google и переживает переустановку
@@ -710,14 +718,24 @@ class CalendarRepository(
         resolver.update(uri, ContentValues().apply { put(Events.DESCRIPTION, newDesc) }, null, null)
     }
 
+    /** Сколько дней занимает событие «весь день»: конец — начало дня после последнего (минимум 1 день). */
+    private fun allDayDays(start: LocalDate, endExclusive: LocalDate): Int {
+        val n = start.daysUntil(endExclusive)
+        return if (n < 1) 1 else n.toInt()
+    }
+
+    /** Длительность обычного события в миллисекундах (минимум минута). */
+    private fun timedLengthMs(start: LocalDateTime, end: LocalDateTime): Long =
+        (minutesBetween(start, end) * 60_000L).coerceAtLeast(60_000L)
+
     /**
-     * Новое время. minutes == 0 — на весь день.
+     * Новое время: начало и конец; allDay == true — событие на весь день (конец — начало дня после последнего).
      * У повторяющегося события [scope] решает, что менять: только этот раз (он становится отдельным событием),
      * этот и следующие (новая часть серии) или всю серию (сдвиг на ту же разницу, что и этот раз).
      */
-    suspend fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: DeleteScope = DeleteScope.FOLLOWING) {
+    suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope = DeleteScope.FOLLOWING) {
         try {
-            setTimeRaw(e, start, minutes, scope)
+            setTimeRaw(e, start, end, allDay, scope)
         } catch (t: Exception) {
             throw IllegalStateException("${t.message} [${eventDump(e.eventId)}]", t)
         }
@@ -758,19 +776,21 @@ class CalendarRepository(
         } ?: "нет данных"
     }.getOrElse { "dump: ${it.message}" }
 
-    private suspend fun setTimeRaw(e0: PalmEvent, start: LocalDateTime, minutes: Int, scope: DeleteScope) {
+    private suspend fun setTimeRaw(e0: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope) {
         // Отдельно изменённый раз серии: «только этот» — правим сам раз как одиночное событие, иначе — серию
         val e = when {
             e0.seriesId == null -> e0
             scope == DeleteScope.ONE -> e0.copy(recurring = false, rrule = null, seriesId = null, seriesInstance = null)
             else -> e0.asSeries()
         }
+        val firstDate = start.toLocalDate()
+        val days = if (allDay) allDayDays(firstDate, end.toLocalDate()) else 0
+        val lastDateExclusive = firstDate.plusDays(days.toLong())
+        val length = if (allDay) days * 86_400_000L else timedLengthMs(start, end)
+        val newStart = if (allDay) firstDate.startOfDayUtcMillis()
+        else start.toJava().atZone(zone).toInstant().toEpochMilli()
         if (e.recurring) {
             val s = series(e.eventId)
-            val allDay = minutes == 0
-            val newStart = if (allDay) start.toLocalDate().startOfDayUtcMillis()
-            else start.toJava().atZone(zone).toInstant().toEpochMilli()
-            val length = if (allDay) 86_400_000L else minutes * 60_000L
             if (scope == DeleteScope.ONE) {
                 // Только этот раз — как в Google: раз остаётся в серии (исключение) со своим временем
                 makeException(e, newStart, length, allDay)
@@ -788,7 +808,6 @@ class CalendarRepository(
             // Вся серия (или «этот и следующие» с первого раза) — ниже сдвигаем серию целиком
         }
         val uri = ContentUris.withAppendedId(Events.CONTENT_URI, e.eventId)
-        val allDay = minutes == 0
         val values = ContentValues()
         values.put(Events.ALL_DAY, if (allDay) 1 else 0)
         values.put(Events.EVENT_TIMEZONE, if (allDay) "UTC" else TimeZone.getDefault().id)
@@ -796,13 +815,11 @@ class CalendarRepository(
             // У одиночного — DTEND без DURATION (у отдельно изменённых разов Google DURATION бывает заполнена)
             values.putNull(Events.DURATION)
             if (allDay) {
-                val d = start.toLocalDate()
-                values.put(Events.DTSTART, d.startOfDayUtcMillis())
-                values.put(Events.DTEND, d.plusDays(1).startOfDayUtcMillis())
+                values.put(Events.DTSTART, newStart)
+                values.put(Events.DTEND, lastDateExclusive.startOfDayUtcMillis())
             } else {
-                val ms = start.toJava().atZone(zone).toInstant().toEpochMilli()
-                values.put(Events.DTSTART, ms)
-                values.put(Events.DTEND, ms + minutes * 60_000L)
+                values.put(Events.DTSTART, newStart)
+                values.put(Events.DTEND, newStart + length)
             }
         } else {
             var rule: String? = null
@@ -811,15 +828,15 @@ class CalendarRepository(
             // Правило передаём вместе с началом: без него Android строит разы как у одиночного события, и серия «пропадает»
             rule?.let { values.put(Events.RRULE, it) }
             if (allDay) {
-                val days = e.start.toLocalDate().daysUntil(start.toLocalDate()).toLong()
+                val dayShift = e.start.toLocalDate().daysUntil(firstDate)
                 val seriesDate = Instant.ofEpochMilli(seriesStart).atZone(if (e.allDay) ZoneOffset.UTC else zone).toLocalDate().toKx()
-                values.put(Events.DTSTART, seriesDate.plusDays(days).startOfDayUtcMillis())
-                values.put(Events.DURATION, "P1D")
+                values.put(Events.DTSTART, seriesDate.plusDays(dayShift).startOfDayUtcMillis())
+                values.put(Events.DURATION, "P${days}D")
             } else {
                 val oldInstance = e.start.toJava().atZone(if (e.allDay) ZoneOffset.UTC else zone).toInstant().toEpochMilli()
-                val delta = start.toJava().atZone(zone).toInstant().toEpochMilli() - oldInstance
+                val delta = newStart - oldInstance
                 values.put(Events.DTSTART, seriesStart + delta)
-                values.put(Events.DURATION, secDuration(minutes * 60_000L))
+                values.put(Events.DURATION, secDuration(length))
             }
             values.putNull(Events.DTEND)
         }

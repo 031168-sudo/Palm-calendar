@@ -34,7 +34,7 @@ interface AppBackend {
     fun setTitle(eventId: Long, title: String)
     fun setNote(eventId: Long, note: String?)
     /** У повторяющегося [scope] решает: только этот раз, этот и следующие или вся серия. */
-    suspend fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: DeleteScope)
+    suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope)
     fun reminders(eventId: Long): List<Int>
     fun setReminders(eventId: Long, minutes: List<Int>)
     suspend fun deleteOne(e: PalmEvent)

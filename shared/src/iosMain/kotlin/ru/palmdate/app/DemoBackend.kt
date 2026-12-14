@@ -48,7 +48,7 @@ class DemoBackend : AppBackend {
     override var hiddenCalendars: Set<Long> = emptySet()
 
     override suspend fun eventsBetween(from: LocalDate, toExclusive: LocalDate): List<PalmEvent> =
-        events.filter { it.start.toLocalDate() < toExclusive && it.end.toLocalDate() >= from }.sortedBy { it.start }
+        events.filter { it.start < toExclusive.atStartOfDay() && it.end > from.atStartOfDay() }.sortedBy { it.start }
 
     override fun daysWithEvents(from: LocalDate, toExclusive: LocalDate): Set<LocalDate> =
         events.flatMap { it.days() }.filter { it >= from && it < toExclusive }.toSet()
@@ -65,9 +65,8 @@ class DemoBackend : AppBackend {
         val title = e.title?.takeIf { it.isNotBlank() }
             ?.let { "${e.type.label}: $it" } ?: e.contact?.let { "${e.type.label}: ${it.name}" } ?: e.type.label
         events += PalmEvent(
-            eventId = id, title = title, start = e.start,
-            end = if (e.minutes == 0) e.start.toLocalDate().plusDays(1).atStartOfDay() else e.start.plusMinutes(e.minutes.toLong()),
-            allDay = e.minutes == 0, type = e.type, contact = e.contact, note = e.note, color = calendar.color,
+            eventId = id, title = title, start = e.start, end = e.end,
+            allDay = e.allDay, type = e.type, contact = e.contact, note = e.note, color = calendar.color,
             calendarName = calendar.name, calendarId = calendar.id, place = e.place, hasAlarm = e.reminders.isNotEmpty(),
         )
         return id
@@ -82,8 +81,8 @@ class DemoBackend : AppBackend {
     override suspend fun setRepeat(e: PalmEvent, rrule: String?) = edit(e.eventId) { it.copy(rrule = rrule, recurring = rrule != null) }
     override fun setTitle(eventId: Long, title: String) = edit(eventId) { it.copy(title = title) }
     override fun setNote(eventId: Long, note: String?) = edit(eventId) { it.copy(note = note) }
-    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, minutes: Int, scope: ru.palmdate.app.model.DeleteScope) = edit(e.eventId) {
-        it.copy(start = start, end = start.plusMinutes(minutes.toLong()), allDay = minutes == 0)
+    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: ru.palmdate.app.model.DeleteScope) = edit(e.eventId) {
+        it.copy(start = start, end = end, allDay = allDay)
     }
     override fun reminders(eventId: Long): List<Int> = listOf(10)
     override fun setReminders(eventId: Long, minutes: List<Int>) = edit(eventId) { it.copy(hasAlarm = minutes.isNotEmpty()) }

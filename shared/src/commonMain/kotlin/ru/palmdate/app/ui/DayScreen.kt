@@ -96,6 +96,7 @@ import ru.palmdate.app.CalState
 import ru.palmdate.app.DayModel
 import ru.palmdate.app.ViewMode
 import ru.palmdate.app.model.PalmEvent
+import ru.palmdate.app.model.allDayLastDate
 import ru.palmdate.app.ui.theme.Palm
 import ru.palmdate.app.weekStart
 import kotlinx.datetime.LocalDate
@@ -174,12 +175,12 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
                 model.setTitle(e, newTitle)
                 details = e.copy(title = newTitle)
             },
-            onEditTime = { start, minutes, scope ->
-                model.setTime(e, start, minutes, scope)
+            onEditTime = { start, end, allDay, scope ->
+                model.setTime(e, start, end, allDay, scope)
                 if (e.recurring) details = null else details = e.copy(
-                    start = if (minutes == 0) start.toLocalDate().atStartOfDay() else start,
-                    end = if (minutes == 0) start.toLocalDate().plusDays(1).atStartOfDay() else start.plusMinutes(minutes.toLong()),
-                    allDay = minutes == 0,
+                    start = if (allDay) start.toLocalDate().atStartOfDay() else start,
+                    end = if (allDay) allDayLastDate(start, end).plusDays(1).atStartOfDay() else end,
+                    allDay = allDay,
                 )
             },
             onEditNote = { n ->

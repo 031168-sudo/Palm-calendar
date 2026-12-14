@@ -56,7 +56,7 @@ class ZeroDurationTest {
             val today = LocalDate.now()
             val e = repo.eventsBetween(today.minusDays(1), today.plusDays(40)).first { it.eventId == id && !it.start.toLocalDate().isBefore(today) }
             assertEquals("до: длина $title", 0L, minutesBetween(e.start, e.end))
-            try { repo.setTime(e, e.start, 60, ru.palmdate.app.model.DeleteScope.ALL) } catch (t: Throwable) { throw AssertionError("setTime($title): $t", t) }
+            try { repo.setTime(e, e.start, e.start.plusMinutes(60), false, ru.palmdate.app.model.DeleteScope.ALL) } catch (t: Throwable) { throw AssertionError("setTime($title): $t", t) }
             val after = repo.eventsBetween(today.minusDays(1), today.plusDays(40)).filter { it.title.equals(e.title, ignoreCase = true) }
             val e2 = after.firstOrNull { it.eventId != -1L && it.start == e.start }
                 ?: throw AssertionError("после setTime($title) нет раза ${e.start}; есть: " + after.joinToString { "${it.eventId}:${it.start}-${it.end}" })

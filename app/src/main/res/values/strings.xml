@@ -50,6 +50,7 @@
     <string name="create_for_time">Create for this time</string>
     <string name="created_at">Created: %s</string>
     <string name="date_all_day">%s, all day</string>
+    <string name="date_all_day_range">%1$s – %2$s, all day</string>
     <string name="day_pane_hint">Tap an event to see its details, outcome and the person’s history here</string>
     <string name="day_tabletop_hint">Tap an event above to see its details here</string>
     <string name="delete">Delete</string>

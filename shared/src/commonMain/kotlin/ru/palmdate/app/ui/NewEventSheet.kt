@@ -67,6 +67,7 @@ import ru.palmdate.app.model.color
 import ru.palmdate.app.model.NewEvent
 import ru.palmdate.app.model.Outcome
 import ru.palmdate.app.model.PalmEvent
+import ru.palmdate.app.model.allDayLastDate
 import ru.palmdate.app.model.PhoneNumber
 import ru.palmdate.app.model.reminderOptions
 import ru.palmdate.app.model.minutesToTime
@@ -79,6 +80,7 @@ import ru.palmdate.app.model.repeatLabel
 import ru.palmdate.app.ui.theme.Palm
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
 import ru.palmdate.app.time.*
 
 typealias PhonesFor = suspend (String) -> Pair<List<PhoneNumber>, String?>
@@ -127,7 +129,8 @@ fun NewEventSheet(
     var phones by remember { mutableStateOf<List<PhoneNumber>>(emptyList()) }
     var title by remember { mutableStateOf("") }
     var start by remember { mutableStateOf(initialStart) }
-    var minutes by remember { mutableStateOf(60) }
+    var end by remember { mutableStateOf(initialStart.plusMinutes(60)) }
+    var allDay by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
     var place by remember { mutableStateOf("") }
     var newFiles by remember { mutableStateOf<List<ru.palmdate.app.model.NewFile>>(emptyList()) }
@@ -169,14 +172,29 @@ fun NewEventSheet(
         }
     }
 
+    // Тип выбран: длительность по умолчанию из настроек (0 — весь день)
+    val applyTypeDefaults: (EventType) -> Unit = { t ->
+        val st = ru.palmdate.app.data.CurrentSettings.current
+        val mins = st.duration(t)
+        if (mins == 0) {
+            val d = start.toLocalDate()
+            allDay = true
+            start = d.atStartOfDay()
+            end = d.plusDays(1).atStartOfDay()
+            reminders = st.allDayReminders
+        } else {
+            allDay = false
+            end = start.plusMinutes(mins.toLong())
+            reminders = st.remindersFor(t)
+        }
+    }
+
     // Тип и человек заданы заранее — сразу к номеру / календарю / времени
     LaunchedEffect(calLoaded) {
         if (!presetPending || !calLoaded) return@LaunchedEffect
         val t = presetType ?: return@LaunchedEffect
         type = t
-        val st = ru.palmdate.app.data.CurrentSettings.current
-        minutes = st.duration(t)
-        reminders = if (minutes == 0) st.allDayReminders else st.remindersFor(t)
+        applyTypeDefaults(t)
         if (presetContact != null) onContact(presetContact) else step = Step.WHO
     }
     // Ушли с первого шага — заготовка отработала
@@ -188,7 +206,8 @@ fun NewEventSheet(
                 val cal = calendarId
                 if (cal == null) step = Step.CALENDAR
                 else onCreate(NewEvent(
-                    type!!, contact, title, start, minutes, note, cal, reminders, rrule, mail,
+                    type = type!!, contact = contact, title = title, start = start, end = end, allDay = allDay,
+                    note = note, calendarId = cal, reminders = reminders, rrule = rrule, mail = mail,
                     place = place.takeIf { type == EventType.TRIP && it.isNotBlank() },
                     files = newFiles,
                 ))
@@ -212,9 +231,7 @@ fun NewEventSheet(
             } else when (step) {
                 Step.TYPE -> TypeGrid { t ->
                     type = t
-                    val st = ru.palmdate.app.data.CurrentSettings.current
-                    minutes = st.duration(t)
-                    reminders = if (minutes == 0) st.allDayReminders else st.remindersFor(t)
+                    applyTypeDefaults(t)
                     step = if (t == EventType.MAIL) Step.MAIL_KIND else Step.WHO
                 }
 
@@ -292,8 +309,33 @@ fun NewEventSheet(
                     calendar = calendars.firstOrNull { it.id == calendarId },
                     showAccount = calendars.filter { it.usable }.map { it.accountName }.distinct().size > 1,
                     onChangeCalendar = { step = Step.CALENDAR },
-                    start = start, onStart = { start = it },
-                    minutes = minutes, onMinutes = { minutes = it },
+                    start = start, end = end, allDay = allDay,
+                    onStart = { ns ->
+                        val (s, e) = startMoved(start, end, allDay, ns)
+                        start = s; end = e
+                    },
+                    onEnd = { ne -> end = endMoved(start, end, allDay, ne) },
+                    onDuration = { m ->
+                        val st = ru.palmdate.app.data.CurrentSettings.current
+                        if (m == 0) {
+                            if (!allDay) {
+                                val d = start.toLocalDate()
+                                allDay = true
+                                start = d.atStartOfDay()
+                                end = d.plusDays(1).atStartOfDay()
+                                reminders = st.allDayReminders
+                            }
+                        } else {
+                            var base = start
+                            if (allDay) {
+                                if (base.hour == 0 && base.minute == 0) base = base.toLocalDate().atTime(9, 0)
+                                start = base
+                                allDay = false
+                                reminders = st.remindersFor(type!!)
+                            }
+                            end = base.plusMinutes(m.toLong())
+                        }
+                    },
                     reminders = reminders, onReminders = { reminders = it },
                     rrule = rrule, onRrule = { rrule = it },
                     note = note, onNote = { note = it },
@@ -618,77 +660,188 @@ private fun TextEditDialog(title: String, initial: String, singleLine: Boolean, 
     )
 }
 
-/** Окно правки времени: дата, время с шагом 15 минут, длительность. */
+private fun allDayDaysBetween(start: LocalDate, endExclusive: LocalDate): Int {
+    val n = start.daysUntil(endExclusive)
+    return if (n < 1) 1 else n.toInt()
+}
+
+/** Начало сдвинули — конец едет следом, длительность сохраняется. */
+private fun startMoved(
+    start: LocalDateTime, end: LocalDateTime, allDay: Boolean, newStart: LocalDateTime,
+): Pair<LocalDateTime, LocalDateTime> {
+    if (allDay) {
+        val days = allDayDaysBetween(start.toLocalDate(), end.toLocalDate())
+        val first = newStart.toLocalDate()
+        return first.atStartOfDay() to first.plusDays(days.toLong()).atStartOfDay()
+    }
+    val duration = minutesBetween(start, end).coerceAtLeast(5)
+    return newStart to newStart.plusMinutes(duration)
+}
+
+/** Конец выбрали — для «весь день» end — начало дня после последнего, минимум один день. */
+private fun endMoved(
+    start: LocalDateTime, end: LocalDateTime, allDay: Boolean, newEnd: LocalDateTime,
+): LocalDateTime {
+    if (allDay) {
+        val last = allDayLastDate(start, newEnd)
+        return last.plusDays(1).atStartOfDay()
+    }
+    return if (newEnd.isAfter(start)) newEnd else start.plusMinutes(5)
+}
+
+/** Полей времени недостаточно: начало и конец — дата + время, у «весь день» — даты (конец включительно). */
+@Composable
+private fun TimeRangeFields(
+    start: LocalDateTime,
+    end: LocalDateTime,
+    allDay: Boolean,
+    onStart: (LocalDateTime) -> Unit,
+    onEnd: (LocalDateTime) -> Unit,
+) {
+    var pickStartDate by remember { mutableStateOf(false) }
+    var pickStartTime by remember { mutableStateOf(false) }
+    var pickEndDate by remember { mutableStateOf(false) }
+    var pickEndTime by remember { mutableStateOf(false) }
+    val step = timeStep()
+    val firstDate = start.toLocalDate()
+    val lastDate = allDayLastDate(start, end)
+    val endDate = if (allDay) lastDate else end.toLocalDate()
+    val label = Modifier.width(72.dp)
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(str("time_start"), style = Palm.small, color = Palm.inkSoft, modifier = label)
+        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowLeft) { onStart(start.minusDays(1)) }
+        Text(
+            start.toLocalDate().pretty(), style = Palm.title, color = Palm.ink,
+            modifier = Modifier.weight(1f).tappable { pickStartDate = true }, textAlign = TextAlign.Center,
+        )
+        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight) { onStart(start.plusDays(1)) }
+    }
+    if (!allDay) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(label)
+            StepIcon(Icons.Filled.Remove) { onStart(start.minusMinutes(step)) }
+            Text(
+                start.format(HM), style = Palm.title, color = Palm.navy,
+                modifier = Modifier.weight(1f).tappable { pickStartTime = true }, textAlign = TextAlign.Center,
+            )
+            StepIcon(Icons.Filled.Add) { onStart(start.plusMinutes(step)) }
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(str("time_end"), style = Palm.small, color = Palm.inkSoft, modifier = label)
+        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowLeft) {
+            if (allDay) {
+                val prev = lastDate.minusDays(1)
+                val newLast = if (prev < firstDate) firstDate else prev
+                onEnd(newLast.plusDays(1).atStartOfDay())
+            } else {
+                val c = end.minusDays(1)
+                onEnd(if (c.isAfter(start)) c else start.plusMinutes(5))
+            }
+        }
+        Text(
+            endDate.pretty(), style = Palm.title, color = Palm.ink,
+            modifier = Modifier.weight(1f).tappable { pickEndDate = true }, textAlign = TextAlign.Center,
+        )
+        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight) {
+            if (allDay) onEnd(lastDate.plusDays(2).atStartOfDay())
+            else onEnd(end.plusDays(1))
+        }
+    }
+    if (!allDay) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(label)
+            StepIcon(Icons.Filled.Remove) {
+                val c = end.minusMinutes(step)
+                onEnd(if (c.isAfter(start)) c else start.plusMinutes(5))
+            }
+            Text(
+                end.format(HM), style = Palm.title, color = Palm.navy,
+                modifier = Modifier.weight(1f).tappable { pickEndTime = true }, textAlign = TextAlign.Center,
+            )
+            StepIcon(Icons.Filled.Add) { onEnd(end.plusMinutes(step)) }
+        }
+    }
+
+    if (pickStartDate) DatePickDialog(firstDate, { pickStartDate = false }) { d ->
+        onStart(d.atTime(start.toLocalTime()))
+    }
+    if (pickStartTime) TimePickDialog(start.toLocalTime(), { pickStartTime = false }) { t ->
+        onStart(start.toLocalDate().atTime(t))
+    }
+    if (pickEndDate) DatePickDialog(endDate, { pickEndDate = false }) { d ->
+        if (allDay) onEnd(d.plusDays(1).atStartOfDay())
+        else onEnd(d.atTime(end.toLocalTime()))
+    }
+    if (pickEndTime) TimePickDialog(end.toLocalTime(), { pickEndTime = false }) { t ->
+        var c = end.toLocalDate().atTime(t)
+        if (!c.isAfter(start)) c = c.plusDays(1)
+        onEnd(c)
+    }
+}
+
+/** Окно правки времени: начало и конец датами/временем, длительность, весь день. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TimeEditDialog(event: PalmEvent, onDismiss: () -> Unit, onSave: (LocalDateTime, Int) -> Unit) {
-    var start by remember { mutableStateOf(event.start) }
-    val initialMinutes = if (event.allDay) 0
-    else minutesBetween(event.start, event.end).toInt().coerceAtLeast(5)
-    var minutes by remember { mutableStateOf(initialMinutes) }
-    var pickDate by remember { mutableStateOf(false) }
-    var pickStart by remember { mutableStateOf(false) }
-    var pickEnd by remember { mutableStateOf(false) }
-    val options = (durationShortOptions() +
-        (if (initialMinutes !in setOf(0, 15, 30, 60, 120)) listOf(initialMinutes to reminderLabel(initialMinutes)) else emptyList()) +
-        listOf(0 to str("dur_all_day")))
+private fun TimeEditDialog(
+    event: PalmEvent,
+    onDismiss: () -> Unit,
+    onSave: (LocalDateTime, LocalDateTime, Boolean) -> Unit,
+) {
+    var allDay by remember { mutableStateOf(event.allDay) }
+    var start by remember {
+        mutableStateOf(if (event.allDay) event.start.toLocalDate().atStartOfDay() else event.start)
+    }
+    var end by remember {
+        mutableStateOf(
+            if (event.allDay) allDayLastDate(event.start, event.end).plusDays(1).atStartOfDay()
+            else event.start.plusMinutes(minutesBetween(event.start, event.end).coerceAtLeast(5)),
+        )
+    }
+    val currentMinutes = if (allDay) 0 else minutesBetween(start, end).toInt().coerceAtLeast(5)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Palm.paper,
         title = { Text(str("when_label"), style = Palm.title, color = Palm.ink) },
         text = {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowLeft) { start = start.minusDays(1) }
-                    Text(start.toLocalDate().pretty(), style = Palm.body, color = Palm.ink,
-                        modifier = Modifier.weight(1f).tappable { pickDate = true }, textAlign = TextAlign.Center)
-                    StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight) { start = start.plusDays(1) }
-                }
-                if (minutes != 0) {
-                    val end = start.plusMinutes(minutes.toLong())
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(str("time_start"), style = Palm.small, color = Palm.inkSoft, modifier = Modifier.width(72.dp))
-                        StepIcon(Icons.Filled.Remove) { start = start.minusMinutes(timeStep()) }
-                        Text(start.format(HM), style = Palm.title, color = Palm.navy,
-                            modifier = Modifier.weight(1f).tappable { pickStart = true }, textAlign = TextAlign.Center)
-                        StepIcon(Icons.Filled.Add) { start = start.plusMinutes(timeStep()) }
-                    }
-                    // Конец: меняет длительность; начало не двигается
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(str("time_end"), style = Palm.small, color = Palm.inkSoft, modifier = Modifier.width(72.dp))
-                        StepIcon(Icons.Filled.Remove) { minutes = maxOf(5, minutes - timeStep().toInt()) }
-                        Text(
-                            end.format(HM) + if (end.toLocalDate() != start.toLocalDate()) " · " + end.toLocalDate().pretty() else "",
-                            style = Palm.title, color = Palm.navy,
-                            modifier = Modifier.weight(1f).tappable { pickEnd = true }, textAlign = TextAlign.Center,
-                        )
-                        StepIcon(Icons.Filled.Add) { minutes += timeStep().toInt() }
-                    }
-                }
+                TimeRangeFields(
+                    start = start, end = end, allDay = allDay,
+                    onStart = { ns -> val (s, e) = startMoved(start, end, allDay, ns); start = s; end = e },
+                    onEnd = { ne -> end = endMoved(start, end, allDay, ne) },
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(str("settings_duration"), style = Palm.small, color = Palm.inkSoft)
                 Spacer(Modifier.height(6.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    options.forEach { (m, label) ->
-                        Chip(label, selected = minutes == m) {
-                            // Из "весь день" во время — ставим 9:00
-                            if (minutes == 0 && m != 0 && start.hour == 0 && start.minute == 0) start = start.withHour(9)
-                            minutes = m
+                    (durationShortOptions() + (0 to str("dur_all_day"))).forEach { (m, label) ->
+                        Chip(label, selected = currentMinutes == m) {
+                            if (m == 0) {
+                                if (!allDay) {
+                                    val d = start.toLocalDate()
+                                    allDay = true
+                                    start = d.atStartOfDay()
+                                    end = d.plusDays(1).atStartOfDay()
+                                }
+                            } else {
+                                var base = start
+                                if (allDay) {
+                                    if (base.hour == 0 && base.minute == 0) base = base.toLocalDate().atTime(9, 0)
+                                    start = base
+                                    allDay = false
+                                }
+                                end = base.plusMinutes(m.toLong())
+                            }
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(start, minutes) }) { Text(str("save")) } },
+        confirmButton = { TextButton(onClick = { onSave(start, end, allDay) }) { Text(str("save")) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(str("cancel")) } },
     )
-    if (pickDate) DatePickDialog(start.toLocalDate(), { pickDate = false }) { start = it.atTime(start.toLocalTime()) }
-    if (pickStart) TimePickDialog(start.toLocalTime(), { pickStart = false }) { start = start.toLocalDate().atTime(it) }
-    if (pickEnd) {
-        val end = start.plusMinutes(minutes.toLong())
-        TimePickDialog(end.toLocalTime(), { pickEnd = false }) { minutes = minutesForEnd(start, it, end.toLocalDate()) }
-    }
 }
 
 /** Строка адреса: тап по адресу — карты; стрелка справа — выбор из адресов контакта. */
@@ -843,56 +996,19 @@ private fun WhenPicker(
     calendar: CalendarInfo?,
     showAccount: Boolean,
     onChangeCalendar: () -> Unit,
-    start: LocalDateTime, onStart: (LocalDateTime) -> Unit,
-    minutes: Int, onMinutes: (Int) -> Unit,
+    start: LocalDateTime, end: LocalDateTime, allDay: Boolean,
+    onStart: (LocalDateTime) -> Unit,
+    onEnd: (LocalDateTime) -> Unit,
+    onDuration: (Int) -> Unit,
     reminders: List<Int>, onReminders: (List<Int>) -> Unit,
     rrule: String?, onRrule: (String?) -> Unit,
     note: String, onNote: (String) -> Unit,
     files: List<ru.palmdate.app.model.NewFile>, onFiles: (List<ru.palmdate.app.model.NewFile>) -> Unit,
     onDone: () -> Unit,
 ) {
-    val allDay = minutes == 0
     val platform = LocalPlatform.current
-    var pickDate by remember { mutableStateOf(false) }
-    var pickStart by remember { mutableStateOf(false) }
-    var pickEnd by remember { mutableStateOf(false) }
-    if (pickDate) DatePickDialog(start.toLocalDate(), { pickDate = false }) { onStart(it.atTime(start.toLocalTime())) }
-    if (pickStart) TimePickDialog(start.toLocalTime(), { pickStart = false }) { onStart(start.toLocalDate().atTime(it)) }
-    if (pickEnd) {
-        val end = start.plusMinutes(minutes.toLong())
-        TimePickDialog(end.toLocalTime(), { pickEnd = false }) { onMinutes(minutesForEnd(start, it, end.toLocalDate())) }
-    }
-
-    // Дата
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowLeft) { onStart(start.minusDays(1)) }
-        Text(start.toLocalDate().pretty(), style = Palm.title, color = Palm.ink,
-            modifier = Modifier.weight(1f).tappable { pickDate = true }, textAlign = TextAlign.Center)
-        StepIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight) { onStart(start.plusDays(1)) }
-    }
-    Spacer(Modifier.height(6.dp))
-
-    // Время с шагом 15 минут
-    if (!allDay) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StepIcon(Icons.Filled.Remove) { onStart(start.minusMinutes(timeStep())) }
-            Text(start.format(HM), style = Palm.title.copy(fontSize = Palm.title.fontSize * 1.6f),
-                color = Palm.navy, modifier = Modifier.weight(1f).tappable { pickStart = true }, textAlign = TextAlign.Center)
-            StepIcon(Icons.Filled.Add) { onStart(start.plusMinutes(timeStep())) }
-        }
-        // Конец (меняет длительность, начало не двигается)
-        val end = start.plusMinutes(minutes.toLong())
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(str("time_end"), style = Palm.small, color = Palm.inkSoft, modifier = Modifier.width(72.dp))
-            StepIcon(Icons.Filled.Remove) { onMinutes(maxOf(5, minutes - timeStep().toInt())) }
-            Text(
-                end.format(HM) + if (end.toLocalDate() != start.toLocalDate()) " · " + end.toLocalDate().pretty() else "",
-                style = Palm.title, color = Palm.navy, modifier = Modifier.weight(1f).tappable { pickEnd = true }, textAlign = TextAlign.Center,
-            )
-            StepIcon(Icons.Filled.Add) { onMinutes(minutes + timeStep().toInt()) }
-        }
-        Spacer(Modifier.height(10.dp))
-    }
+    TimeRangeFields(start, end, allDay, onStart, onEnd)
+    Spacer(Modifier.height(10.dp))
 
     // Быстрый выбор
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -908,16 +1024,12 @@ private fun WhenPicker(
     Spacer(Modifier.height(12.dp))
 
     // Длительность
+    val durationMinutes = if (allDay) 0 else minutesBetween(start, end).toInt().coerceAtLeast(5)
     Text(str("settings_duration"), style = Palm.small, color = Palm.inkSoft)
     Spacer(Modifier.height(6.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         (durationShortOptions() + (0 to str("dur_all_day"))).forEach { (m, label) ->
-            Chip(label, selected = minutes == m) {
-                val st = ru.palmdate.app.data.CurrentSettings.current
-                // Переключились на "весь день" или обратно — подставляем подходящие напоминания
-                if ((m == 0) != (minutes == 0)) onReminders(if (m == 0) st.allDayReminders else st.remindersFor(type))
-                onMinutes(m)
-            }
+            Chip(label, selected = durationMinutes == m) { onDuration(m) }
         }
     }
     Spacer(Modifier.height(12.dp))
@@ -925,7 +1037,7 @@ private fun WhenPicker(
     RepeatChips(rrule, start.toLocalDate(), allDay, onChange = onRrule)
     Spacer(Modifier.height(12.dp))
 
-    ReminderChips(reminders, allDay = minutes == 0, onChange = onReminders)
+    ReminderChips(reminders, allDay = allDay, onChange = onReminders)
     Spacer(Modifier.height(12.dp))
 
     OutlinedTextField(
@@ -1010,7 +1122,7 @@ fun EventDetailsSheet(
     addressesFor: suspend (String) -> List<PhoneNumber> = { emptyList() },
     onPickAddress: (String) -> Unit = {},
     onEditTitle: (String) -> Unit = {},
-    onEditTime: (LocalDateTime, Int, ru.palmdate.app.model.DeleteScope) -> Unit = { _, _, _ -> },
+    onEditTime: (LocalDateTime, LocalDateTime, Boolean, ru.palmdate.app.model.DeleteScope) -> Unit = { _, _, _, _ -> },
     onEditNote: (String?) -> Unit = {},
     loadPlace: suspend (Long) -> String? = { null },
     onSetPlace: (String?) -> Unit = {},
@@ -1077,19 +1189,19 @@ fun EventDetailsSheet(
         }
     }
     // Новое время ждёт выбора, что менять (у повторяющегося): этот раз, этот и следующие, вся серия
-    var pendingTime by remember { mutableStateOf<Pair<LocalDateTime, Int>?>(null) }
+    var pendingTime by remember { mutableStateOf<Triple<LocalDateTime, LocalDateTime, Boolean>?>(null) }
     if (editTime) {
-        TimeEditDialog(event, onDismiss = { editTime = false }) { start, minutes ->
+        TimeEditDialog(event, onDismiss = { editTime = false }) { start, end, allDay ->
             editTime = false
-            if (event.recurring) pendingTime = start to minutes
-            else onEditTime(start, minutes, ru.palmdate.app.model.DeleteScope.ALL)
+            if (event.recurring) pendingTime = Triple(start, end, allDay)
+            else onEditTime(start, end, allDay, ru.palmdate.app.model.DeleteScope.ALL)
         }
     }
-    pendingTime?.let { (start, minutes) ->
+    pendingTime?.let { (start, end, allDay) ->
         RecurringScopeDialog(
             event, title = str("change_recurring"), confirm = str("change_apply"), confirmColor = Palm.ink, showSeriesNote = false,
             onDismiss = { pendingTime = null },
-        ) { scope -> pendingTime = null; onEditTime(start, minutes, scope) }
+        ) { scope -> pendingTime = null; onEditTime(start, end, allDay, scope) }
     }
     val canMove = !event.fromContacts && calendars.count { it.writable } > 1 &&
         calendars.any { it.id == event.calendarId && it.writable }
@@ -1204,8 +1316,7 @@ fun EventDetailsSheet(
                 }
 
                 DetailMode.VIEW -> Column(Modifier.verticalScroll(rememberScrollState())) {
-                    val whenText = if (event.allDay) str("date_all_day", event.start.toLocalDate().pretty())
-                    else event.start.toLocalDate().pretty() + ", " + event.start.format(HM) + "–" + event.end.format(HM)
+                    val whenText = eventWhenText(event.start, event.end, event.allDay)
                     if (editable) SettingRow(str("when_label"), whenText, onClick = { editTime = true })
                     else DetailLine(str("when_label"), whenText)
                     if (event.calendarName.isNotEmpty()) {
