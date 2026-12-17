@@ -25,6 +25,7 @@ internal fun renderAgendaWidget(
     header: String,
     widthDp: Int,
     heightDp: Int,
+    dark: Boolean,
 ): RemoteViews {
     val pkg = context.packageName
     val rv = RemoteViews(pkg, R.layout.widget_agenda)
@@ -39,7 +40,7 @@ internal fun renderAgendaWidget(
             is AgendaItem.Section -> {
                 val sec = RemoteViews(pkg, R.layout.widget_section)
                 sec.setTextViewText(R.id.section_title, item.text)
-                sec.setTextColor(R.id.section_title, colors.navy.toArgb())
+                sec.setTextColor(R.id.section_title, (if (item.weekend) colors.nowLine else colors.navy).toArgb())
                 sec.setInt(R.id.section_line, "setBackgroundColor", colors.rule.toArgb())
                 rv.addView(R.id.widget_events, sec)
             }
@@ -51,12 +52,14 @@ internal fun renderAgendaWidget(
             }
             is AgendaItem.Event -> {
                 val row = RemoteViews(pkg, R.layout.widget_event_row)
+                val barColor = if (item.color != 0) item.color else colors.navy.toArgb()
                 row.setTextViewText(R.id.row_time, item.time)
                 row.setTextColor(R.id.row_time, colors.navy.toArgb())
-                row.setInt(
-                    R.id.row_bar, "setBackgroundColor",
-                    if (item.color != 0) item.color else colors.navy.toArgb(),
+                row.setImageViewBitmap(
+                    R.id.row_tint,
+                    widgetPlaqueBitmap(barColor, dark, widthDp, if (item.dimmed) 0.6f else 1f),
                 )
+                row.setInt(R.id.row_bar, "setBackgroundColor", barColor)
                 row.setTextViewText(R.id.row_title, item.title)
                 row.setTextColor(
                     R.id.row_title,
@@ -75,6 +78,32 @@ internal fun renderAgendaWidget(
         }
     }
     return rv
+}
+
+/**
+ * Бледная «плашечка» события цветом календаря (как подсветка строки в «Списке»):
+ * полупрозрачный скруглённый прямоугольник, левые углы прямые (там полоска календаря),
+ * правые — 6 dp. В тёмной теме непрозрачность выше, чтобы цвет не тонул.
+ */
+internal fun widgetPlaqueBitmap(color: Int, dark: Boolean, widgetWidthDp: Int, alphaScale: Float = 1f): Bitmap {
+    val plaqueWidthDp = (widgetWidthDp - 70).coerceAtLeast(40).toFloat()
+    val plaqueHeightDp = 34f
+    val w = 96
+    val h = (w * plaqueHeightDp / plaqueWidthDp).roundToInt().coerceIn(8, 96)
+    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val baseAlpha = if (dark) 0.22f else 0.11f
+    val a = (255f * baseAlpha * alphaScale).roundToInt().coerceIn(0, 255)
+    paint.color = android.graphics.Color.argb(a, (color shr 16) and 0xFF, (color shr 8) and 0xFF, color and 0xFF)
+    val rx = 6f * w / plaqueWidthDp
+    val ry = 6f * h / plaqueHeightDp
+    val radii = floatArrayOf(0f, 0f, rx, ry, rx, ry, 0f, 0f)
+    val path = Path().apply {
+        addRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radii, Path.Direction.CW)
+    }
+    canvas.drawPath(path, paint)
+    return bmp
 }
 
 /**

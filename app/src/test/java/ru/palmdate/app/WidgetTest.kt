@@ -139,9 +139,27 @@ class WidgetTest {
         assertEquals(1L, (plan[0] as AgendaItem.Event).eventId)
         val section = plan[1] as AgendaItem.Section
         assertEquals("Вт, 22 декабря", section.text)
+        assertTrue(!section.weekend)
         assertEquals(2L, (plan[2] as AgendaItem.Event).eventId)
         assertEquals("10:00", (plan[2] as AgendaItem.Event).time)
         assertEquals("Через пять дней", (plan[2] as AgendaItem.Event).title)
+    }
+
+    @Test fun weekendSectionIsMarked() {
+        // 19 декабря 2026 — суббота
+        val saturday = today.plusDays(2)
+        val events = listOf(ev(1, "Субботнее", saturday.atTime(10, 0), 30))
+        val plan = planAgenda(today, today.atTime(9, 0), events, 196, 1f, "Нет")
+        val section = plan.filterIsInstance<AgendaItem.Section>().single()
+        assertEquals("Сб, 19 декабря", section.text)
+        assertTrue(section.weekend)
+
+        val friday = planAgenda(
+            today, today.atTime(9, 0),
+            listOf(ev(2, "Пятничное", today.plusDays(1).atTime(10, 0), 30)),
+            196, 1f, "Нет",
+        ).filterIsInstance<AgendaItem.Section>().single()
+        assertTrue(!friday.weekend)
     }
 
     @Test fun emptyTodayThenTomorrowWhenRoom() {
@@ -167,9 +185,9 @@ class WidgetTest {
                 2, "Встреча: Иван Петров", today.atTime(13, 0), 60, type = EventType.MEETING,
                 contact = ContactRef("k1", "Иван Петров"), color = 0xFF33B679.toInt(), note = "обсудить проект",
             ),
-            ev(3, "Выезд: Большой театр", today.plusDays(1).atTime(8, 0), 180, type = EventType.TRIP, color = 0xFF4FC3F7.toInt()),
+            ev(3, "Выезд: Большой театр", today.plusDays(2).atTime(8, 0), 180, type = EventType.TRIP, color = 0xFF4FC3F7.toInt()),
             ev(
-                4, "Звонок: Сергей Кузнецов", today.plusDays(1).atTime(14, 0), 15, type = EventType.CALL,
+                4, "Звонок: Сергей Кузнецов", today.plusDays(2).atTime(14, 0), 15, type = EventType.CALL,
                 contact = ContactRef("k2", "Сергей Кузнецов"), color = 0xFFE67C73.toInt(),
             ),
         )
@@ -182,10 +200,12 @@ class WidgetTest {
             emptyToday = "На сегодня событий нет",
         )
         assertEquals(4, plan.count { it is AgendaItem.Event })
+        // Субботний раздел — красным (выходной)
+        assertTrue(plan.filterIsInstance<AgendaItem.Section>().single().weekend)
         val header = widgetTodayHeader(today)
         assertEquals("Сегодня, 17 декабря", header)
-        capture(ctx, "widget_agenda_light", plan, header, paletteFor(ColorTheme.CLASSIC, false))
-        capture(ctx, "widget_agenda_dark", plan, header, paletteFor(ColorTheme.CLASSIC, true))
+        capture(ctx, "widget_agenda_light", plan, header, paletteFor(ColorTheme.CLASSIC, false), dark = false)
+        capture(ctx, "widget_agenda_dark", plan, header, paletteFor(ColorTheme.CLASSIC, true), dark = true)
     }
 
     private fun capture(
@@ -194,8 +214,9 @@ class WidgetTest {
         plan: List<AgendaItem>,
         header: String,
         colors: ru.palmdate.app.ui.theme.PalmColors,
+        dark: Boolean,
     ) {
-        val rv = renderAgendaWidget(ctx, plan, colors, header, 250, 250)
+        val rv = renderAgendaWidget(ctx, plan, colors, header, 250, 250, dark)
         val root = FrameLayout(ctx)
         val view = rv.apply(ctx, root)
         val px = 750 // 250dp при xxhdpi

@@ -29,7 +29,7 @@ internal const val WIDGET_CONTENT_PAD_DP = 10
 
 /** Строка виджета: раздел, событие или пустая подсказка. */
 internal sealed interface AgendaItem {
-    data class Section(val text: String) : AgendaItem
+    data class Section(val text: String, val weekend: Boolean = false) : AgendaItem
     data class Empty(val text: String) : AgendaItem
     data class Event(
         val time: String,
@@ -109,7 +109,7 @@ internal fun planAgenda(
         .toSortedMap()
     for ((day, dayEvents) in futureByDay) {
         if (left < sectionDp + rowDp) break
-        out += AgendaItem.Section(widgetDaySection(today, day))
+        out += AgendaItem.Section(widgetDaySection(today, day), weekend = day.dayOfWeek.ordinal >= 5)
         left -= sectionDp
         val rows = dayEvents
             .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
