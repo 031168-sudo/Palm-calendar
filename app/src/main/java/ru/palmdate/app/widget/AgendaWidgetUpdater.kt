@@ -13,7 +13,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.ContextCompat
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.palmdate.app.Lang
 import ru.palmdate.app.R
@@ -33,7 +32,6 @@ import ru.palmdate.app.time.plusDays
 import ru.palmdate.app.time.toLocalDate
 import ru.palmdate.app.ui.theme.paletteFor
 import java.time.ZoneId
-import java.time.format.TextStyle
 
 /** Загрузка событий и обновление всех экземпляров виджета, будильник на полночь/конец события. */
 internal object AgendaWidgetUpdater {
@@ -103,13 +101,12 @@ internal object AgendaWidgetUpdater {
                 repo.hiddenCalendars = app.getSharedPreferences("palmdate", Context.MODE_PRIVATE)
                     .getStringSet("hidden_calendars", emptySet()).orEmpty()
                     .mapNotNull { it.toLongOrNull() }.toSet()
-                repo.eventsBetween(today, today.plusDays(2))
+                repo.eventsBetween(today, today.plusDays(31))
             }.getOrDefault(emptyList())
         }
 
         val fontScale = app.resources.configuration.fontScale
-        val header = str(R.string.widget_today_header, longDayMonth(today))
-        val tomorrowTitle = str(R.string.widget_tomorrow_header, longDayMonth(today.plusDays(1)))
+        val header = widgetTodayHeader(today)
         val emptyText = if (hasCalendar) str(R.string.widget_today_empty) else str(R.string.widget_no_permission)
         val landscape = app.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -124,7 +121,6 @@ internal object AgendaWidgetUpdater {
                     events = events,
                     availableHeightDp = heightDp - WIDGET_HEADER_DP - WIDGET_CONTENT_PAD_DP,
                     fontScale = fontScale,
-                    tomorrowTitle = tomorrowTitle,
                     emptyToday = emptyText,
                 )
             } else {
@@ -134,12 +130,6 @@ internal object AgendaWidgetUpdater {
             manager.updateAppWidget(id, views)
         }
         scheduleNext(app, now, events)
-    }
-
-    private fun longDayMonth(d: LocalDate): String {
-        val locale = Lang.locale
-        val month = java.time.Month.of(d.monthNumber).getDisplayName(TextStyle.FULL, locale)
-        return if (locale.language == "ru") "${d.dayOfMonth} $month" else "$month ${d.dayOfMonth}"
     }
 
     private fun widgetWidthDp(options: Bundle, landscape: Boolean): Int {

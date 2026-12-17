@@ -32,6 +32,7 @@ import ru.palmdate.app.widget.WIDGET_CONTENT_PAD_DP
 import ru.palmdate.app.widget.WIDGET_HEADER_DP
 import ru.palmdate.app.widget.planAgenda
 import ru.palmdate.app.widget.renderAgendaWidget
+import ru.palmdate.app.widget.widgetTodayHeader
 
 /** Логика и вид виджета «Расписание»: что показывать, сколько влезает, скриншоты. */
 @RunWith(RobolectricTestRunner::class)
@@ -92,7 +93,6 @@ class WidgetTest {
             events = events,
             availableHeightDp = 196,
             fontScale = 1f,
-            tomorrowTitle = "Завтра, 18 декабря",
             emptyToday = "На сегодня событий нет",
         )
         val rows = plan.filterIsInstance<AgendaItem.Event>()
@@ -118,23 +118,39 @@ class WidgetTest {
         }
         val tomorrow = ev(99, "Завтрашнее", today.plusDays(1).atTime(10, 0), 30)
 
-        val tight = planAgenda(today, today.atTime(9, 0), manyToday + tomorrow, 196, 1f, "Завтра", "Пусто")
+        val tight = planAgenda(today, today.atTime(9, 0), manyToday + tomorrow, 196, 1f, "Пусто")
         assertEquals(4, tight.count { it is AgendaItem.Event })
         assertTrue(tight.none { it is AgendaItem.Section })
 
-        val roomy = planAgenda(today, today.atTime(9, 0), manyToday.take(3) + tomorrow, 196, 1f, "Завтра", "Пусто")
+        val roomy = planAgenda(today, today.atTime(9, 0), manyToday.take(3) + tomorrow, 196, 1f, "Пусто")
         assertTrue(roomy.any { it is AgendaItem.Section })
         assertEquals(4, roomy.count { it is AgendaItem.Event })
         assertEquals(99L, roomy.filterIsInstance<AgendaItem.Event>().last().eventId)
     }
 
+    @Test fun eventsAfterGapAreShownUnderTheirDay() {
+        val events = listOf(
+            ev(1, "Сегодняшнее", today.atTime(15, 0), 30),
+            ev(2, "Через пять дней", today.plusDays(5).atTime(10, 0), 30),
+        )
+        val plan = planAgenda(today, today.atTime(12, 0), events, 196, 1f, "На сегодня событий нет")
+        // Сегодня, затем шапка дня через 5 дней (дни без событий пропущены) и его событие
+        assertEquals(3, plan.size)
+        assertEquals(1L, (plan[0] as AgendaItem.Event).eventId)
+        val section = plan[1] as AgendaItem.Section
+        assertEquals("Вт, 22 декабря", section.text)
+        assertEquals(2L, (plan[2] as AgendaItem.Event).eventId)
+        assertEquals("10:00", (plan[2] as AgendaItem.Event).time)
+        assertEquals("Через пять дней", (plan[2] as AgendaItem.Event).title)
+    }
+
     @Test fun emptyTodayThenTomorrowWhenRoom() {
-        val plan = planAgenda(today, today.atTime(9, 0), emptyList(), 196, 1f, "Завтра", "На сегодня событий нет")
+        val plan = planAgenda(today, today.atTime(9, 0), emptyList(), 196, 1f, "На сегодня событий нет")
         assertEquals(1, plan.size)
         assertEquals("На сегодня событий нет", (plan.single() as AgendaItem.Empty).text)
 
         val tomorrow = ev(5, "Завтрашнее", today.plusDays(1).atTime(10, 0), 30)
-        val withTomorrow = planAgenda(today, today.atTime(9, 0), listOf(tomorrow), 196, 1f, "Завтра", "На сегодня событий нет")
+        val withTomorrow = planAgenda(today, today.atTime(9, 0), listOf(tomorrow), 196, 1f, "На сегодня событий нет")
         assertTrue(withTomorrow.first() is AgendaItem.Empty)
         assertTrue(withTomorrow.any { it is AgendaItem.Section })
         assertEquals(1, withTomorrow.count { it is AgendaItem.Event })
@@ -163,11 +179,11 @@ class WidgetTest {
             events = events,
             availableHeightDp = 250 - WIDGET_HEADER_DP - WIDGET_CONTENT_PAD_DP,
             fontScale = 1f,
-            tomorrowTitle = "Завтра, 18 декабря",
             emptyToday = "На сегодня событий нет",
         )
         assertEquals(4, plan.count { it is AgendaItem.Event })
-        val header = str(R.string.widget_today_header, "17 декабря")
+        val header = widgetTodayHeader(today)
+        assertEquals("Сегодня, 17 декабря", header)
         capture(ctx, "widget_agenda_light", plan, header, paletteFor(ColorTheme.CLASSIC, false))
         capture(ctx, "widget_agenda_dark", plan, header, paletteFor(ColorTheme.CLASSIC, true))
     }

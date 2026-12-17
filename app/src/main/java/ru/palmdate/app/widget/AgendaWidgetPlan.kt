@@ -1,7 +1,10 @@
 package ru.palmdate.app.widget
 
+import java.time.format.TextStyle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import ru.palmdate.app.Lang
+import ru.palmdate.app.R
 import ru.palmdate.app.model.EventType
 import ru.palmdate.app.model.MailKind
 import ru.palmdate.app.model.Outcome
@@ -12,7 +15,9 @@ import ru.palmdate.app.time.format
 import ru.palmdate.app.time.isAfter
 import ru.palmdate.app.time.plusDays
 import ru.palmdate.app.time.toLocalDate
+import ru.palmdate.app.ui.NameStyle
 import ru.palmdate.app.ui.dayMonth
+import ru.palmdate.app.ui.dayOfWeekName
 import ru.palmdate.app.ui.eventEndText
 import kotlin.math.roundToInt
 
@@ -39,9 +44,31 @@ internal sealed interface AgendaItem {
     ) : AgendaItem
 }
 
+/** Длинная дата: «17 декабря» / «December 17». */
+internal fun widgetLongDayMonth(d: LocalDate): String {
+    val locale = Lang.locale
+    val month = java.time.Month.of(d.monthNumber).getDisplayName(TextStyle.FULL, locale)
+    return if (locale.language == "ru") "${d.dayOfMonth} $month" else "$month ${d.dayOfMonth}"
+}
+
+/** Шапка виджета: «Сегодня, 17 декабря». */
+internal fun widgetTodayHeader(today: LocalDate): String =
+    str(R.string.widget_today_header, widgetLongDayMonth(today))
+
+/** Заголовок дня в списке событий: «Завтра, 18 декабря» или «Вт, 22 декабря». */
+internal fun widgetDaySection(today: LocalDate, day: LocalDate): String = when (day) {
+    today.plusDays(1) -> str(R.string.widget_tomorrow_header, widgetLongDayMonth(day))
+    else -> {
+        val weekday = dayOfWeekName(day.dayOfWeek, NameStyle.SHORT).replaceFirstChar { it.uppercase() }
+        "$weekday, ${widgetLongDayMonth(day)}"
+    }
+}
+
 /**
  * Что показать в виджете: сверху события «на весь день», ниже — сегодняшние по времени
- * (прошедшие скрыты). Если остаётся место — раздел «Завтра» со столько событиями, сколько влезло.
+ * (прошедшие скрыты). Дальше подряд идут ближайшие события по дням, как в «Списке»:
+ * если завтра пусто, следующая шапка будет у дня, когда события действительно есть
+ * (например, через 5 дней). Показываем столько, сколько влезает по высоте.
  * [availableHeightDp] — высота под список (без шапки и отступов).
  */
 internal fun planAgenda(
@@ -50,18 +77,8 @@ internal fun planAgenda(
     events: List<PalmEvent>,
     availableHeightDp: Int,
     fontScale: Float,
-    tomorrowTitle: String,
     emptyToday: String,
 ): List<AgendaItem> {
-    val tomorrow = today.plusDays(1)
-    val todayEvents = events
-        .filter { today in it.days() }
-        .filter { e -> e.allDay || e.end.isAfter(now) }
-        .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
-    val tomorrowEvents = events
-        .filter { tomorrow in it.days() }
-        .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
-
     val rowDp = maxOf(38, (38 * fontScale).roundToInt())
     val sectionDp = maxOf(24, (24 * fontScale).roundToInt())
     val emptyDp = maxOf(28, (28 * fontScale).roundToInt())
@@ -69,6 +86,10 @@ internal fun planAgenda(
     var left = availableHeightDp.coerceAtLeast(0)
     val out = ArrayList<AgendaItem>()
 
+    val todayEvents = events
+        .filter { today in it.days() }
+        .filter { e -> e.allDay || e.end.isAfter(now) }
+        .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
     val todayRows = todayEvents.map { eventItem(it, today) }
     if (todayRows.isEmpty()) {
         out += AgendaItem.Empty(emptyToday)
@@ -81,15 +102,24 @@ internal fun planAgenda(
         }
     }
 
-    val tomorrowRows = tomorrowEvents.map { eventItem(it, tomorrow) }
-    if (tomorrowRows.isNotEmpty() && left >= sectionDp + rowDp) {
-        out += AgendaItem.Section(tomorrowTitle)
+    // Ближайшие будущие дни с событиями подряд; дни без событий пропускаем
+    val futureByDay = events
+        .filter { e -> e.start.toLocalDate() > today }
+        .groupBy { it.start.toLocalDate() }
+        .toSortedMap()
+    for ((day, dayEvents) in futureByDay) {
+        if (left < sectionDp + rowDp) break
+        out += AgendaItem.Section(widgetDaySection(today, day))
         left -= sectionDp
-        for (row in tomorrowRows) {
+        val rows = dayEvents
+            .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
+            .map { eventItem(it, day) }
+        for (row in rows) {
             if (left < rowDp) break
             out += row
             left -= rowDp
         }
+        if (left < rowDp) break
     }
     return out
 }
