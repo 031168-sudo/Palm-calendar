@@ -62,7 +62,7 @@ internal fun planAgenda(
         .filter { tomorrow in it.days() }
         .sortedWith(compareBy<PalmEvent>({ !it.allDay }, { it.start }, { it.title }))
 
-    val rowDp = maxOf(36, (36 * fontScale).roundToInt())
+    val rowDp = maxOf(38, (38 * fontScale).roundToInt())
     val sectionDp = maxOf(24, (24 * fontScale).roundToInt())
     val emptyDp = maxOf(28, (28 * fontScale).roundToInt())
 

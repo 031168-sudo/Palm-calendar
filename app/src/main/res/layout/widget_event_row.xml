@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="36dp"
+    android:minHeight="38dp"
     android:orientation="horizontal"
     android:paddingTop="2dp"
     android:paddingBottom="2dp">
