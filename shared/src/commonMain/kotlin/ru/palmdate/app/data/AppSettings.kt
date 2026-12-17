@@ -51,6 +51,8 @@ data class AppSettings(
     val colorTheme: ColorTheme = ColorTheme.CLASSIC,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val customColor: Int = 0, // основной цвет темы «Моя» (ARGB); 0 — ещё не выбран
+    // Виджет (Android): прозрачность фона 0..100 (0 — плотный, 100 — только текст и плашки)
+    val widgetTransparency: Int = 0,
     // Контакты
     val birthdaysShown: Boolean = true,
     val birthdayNotify: Boolean = false,

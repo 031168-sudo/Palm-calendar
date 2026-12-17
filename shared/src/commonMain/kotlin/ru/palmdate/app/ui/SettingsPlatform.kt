@@ -12,6 +12,9 @@ interface SettingsPlatform {
     /** Вызывается после любой правки настроек: перечитать календарь, переставить напоминания. */
     fun onSettingsChanged()
 
+    /** Настройки виджета поменялись (на Android — перерисовать виджет). */
+    fun onWidgetSettingsChanged() {}
+
     /** Переключатель «Напоминать о днях рождения» (на Android просит разрешение на уведомления). */
     @Composable
     fun BirthdayNotifySwitch(on: Boolean, onChange: (Boolean) -> Unit)

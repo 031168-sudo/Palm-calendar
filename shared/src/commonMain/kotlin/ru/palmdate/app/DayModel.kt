@@ -49,6 +49,9 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
     private val _openRequest = MutableStateFlow<OpenRequest?>(null)
     val openRequest = _openRequest.asStateFlow()
 
+    private val _openWidgetSettings = MutableStateFlow(false)
+    val openWidgetSettings = _openWidgetSettings.asStateFlow()
+
     private var started = false
     private var loadJob: Job? = null
 
@@ -96,6 +99,10 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
     }
 
     fun consumeOpenRequest() { _openRequest.value = null }
+
+    /** Открыть окно настроек виджета (шестерёнка в шапке виджета). */
+    fun openWidgetSettings() { _openWidgetSettings.value = true }
+    fun consumeWidgetSettings() { _openWidgetSettings.value = false }
 
     /** Найти событие для открытия карточки (по id и началу раза) в день его начала. */
     suspend fun eventForOpen(r: OpenRequest): PalmEvent? = withContext(ioDispatcher) {

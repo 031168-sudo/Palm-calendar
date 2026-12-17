@@ -191,10 +191,11 @@ class LogicTest {
     }
 
     @Test fun settingsJson() {
-        val s = AppSettings(dayFrom = 7, weekStartsSunday = true)
+        val s = AppSettings(dayFrom = 7, weekStartsSunday = true, widgetTransparency = 40)
         val back = AppSettings.fromJson(s.toJson())
         assertEquals(7, back.dayFrom)
         assertTrue(back.weekStartsSunday)
+        assertEquals(40, back.widgetTransparency)
         // Старые настройки с полями встроенной почты читаются без ошибок
         val old = s.toJson().apply { put("mailMode", "BUILTIN"); put("mailEmail", "a@b.c") }
         assertEquals(7, AppSettings.fromJson(old).dayFrom)

@@ -122,6 +122,7 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
             model.consumeOpenRequest()
         }
     }
+    val showWidgetSettings by model.openWidgetSettings.collectAsState()
     val call = LocalCaller.current
     val mailer = LocalMailer.current
     var history by remember { mutableStateOf<ru.palmdate.app.model.ContactRef?>(null) }
@@ -247,6 +248,13 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
             loadCalendars = model::allCalendars,
             onCalendars = { showSettings = false; showCalendars = true },
             onDismiss = { showSettings = false },
+        )
+    }
+
+    if (showWidgetSettings) {
+        WidgetSettingsSheet(
+            platform = settings,
+            onDismiss = { model.consumeWidgetSettings() },
         )
     }
 

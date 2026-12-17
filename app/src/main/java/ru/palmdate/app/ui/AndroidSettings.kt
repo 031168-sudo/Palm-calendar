@@ -57,6 +57,10 @@ class AndroidSettingsPlatform(private val ctx: Context, private val vm: DayViewM
         AgendaWidgetUpdater.requestRefresh(ctx)
     }
 
+    override fun onWidgetSettingsChanged() {
+        AgendaWidgetUpdater.requestRefresh(ctx)
+    }
+
     @Composable
     override fun BirthdayNotifySwitch(on: Boolean, onChange: (Boolean) -> Unit) {
         val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> onChange(ok) }

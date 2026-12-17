@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
     private fun handleWidgetIntent(intent: Intent?) {
         when (intent?.action) {
             ACTION_WIDGET_OPEN_TODAY -> widgetOpen.value = WidgetOpen.Today
+            ACTION_WIDGET_OPEN_SETTINGS -> widgetOpen.value = WidgetOpen.Settings
             ACTION_WIDGET_OPEN_EVENT -> {
                 val id = intent.getLongExtra(EXTRA_EVENT_ID, Long.MIN_VALUE)
                 if (id == Long.MIN_VALUE) return
@@ -155,6 +156,7 @@ class MainActivity : ComponentActivity() {
                         when (val o = open) {
                             is WidgetOpen.Today -> vm.model.today()
                             is WidgetOpen.Event -> vm.model.openEvent(o.eventId, o.instanceStart, o.anchorDate, o.eventDate)
+                            is WidgetOpen.Settings -> vm.model.openWidgetSettings()
                             null -> {}
                         }
                         if (open != null) widgetOpen.value = null
@@ -174,6 +176,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val ACTION_WIDGET_OPEN_TODAY = "ru.palmdate.app.action.WIDGET_OPEN_TODAY"
+        const val ACTION_WIDGET_OPEN_SETTINGS = "ru.palmdate.app.action.WIDGET_OPEN_SETTINGS"
         const val ACTION_WIDGET_OPEN_EVENT = "ru.palmdate.app.action.WIDGET_OPEN_EVENT"
         const val EXTRA_EVENT_ID = "widget_event_id"
         const val EXTRA_INSTANCE_START = "widget_instance_start"
@@ -184,6 +187,7 @@ class MainActivity : ComponentActivity() {
 
 private sealed interface WidgetOpen {
     object Today : WidgetOpen
+    object Settings : WidgetOpen
     data class Event(
         val eventId: Long,
         val instanceStart: Long,

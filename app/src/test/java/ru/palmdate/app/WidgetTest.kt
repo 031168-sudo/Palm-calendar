@@ -206,6 +206,10 @@ class WidgetTest {
         assertEquals("Сегодня, 17 декабря", header)
         capture(ctx, "widget_agenda_light", plan, header, paletteFor(ColorTheme.CLASSIC, false), dark = false)
         capture(ctx, "widget_agenda_dark", plan, header, paletteFor(ColorTheme.CLASSIC, true), dark = true)
+        capture(
+            ctx, "widget_agenda_transparent", plan, header,
+            paletteFor(ColorTheme.CLASSIC, false), dark = false, transparency = 60,
+        )
     }
 
     private fun capture(
@@ -215,8 +219,9 @@ class WidgetTest {
         header: String,
         colors: ru.palmdate.app.ui.theme.PalmColors,
         dark: Boolean,
+        transparency: Int = 0,
     ) {
-        val rv = renderAgendaWidget(ctx, plan, colors, header, dark)
+        val rv = renderAgendaWidget(ctx, plan, colors, header, dark, transparency)
         val root = FrameLayout(ctx)
         val view = rv.apply(ctx, root)
         val px = 750 // 250dp при xxhdpi

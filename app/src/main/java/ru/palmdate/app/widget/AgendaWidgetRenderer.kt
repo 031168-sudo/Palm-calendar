@@ -19,6 +19,7 @@ internal fun renderAgendaWidget(
     colors: PalmColors,
     header: String,
     dark: Boolean,
+    transparency: Int = 0,
 ): RemoteViews {
     val pkg = context.packageName
     val rv = RemoteViews(pkg, R.layout.widget_agenda)
@@ -27,9 +28,15 @@ internal fun renderAgendaWidget(
     rv.setInt(R.id.widget_bg, "setColorFilter", colors.paper.toArgb())
     rv.setInt(R.id.widget_header_bg, "setColorFilter", colors.fill.toArgb())
     rv.setInt(R.id.widget_border, "setColorFilter", colors.rule.toArgb())
+    // Прозрачность меняет только фон карточки и шапки; текст, полоски и плашки остаются
+    val bgAlpha = ((100 - transparency.coerceIn(0, 100)) * 255f / 100f).roundToInt().coerceIn(0, 255)
+    rv.setInt(R.id.widget_bg, "setImageAlpha", bgAlpha)
+    rv.setInt(R.id.widget_header_bg, "setImageAlpha", bgAlpha)
+    rv.setInt(R.id.widget_settings, "setColorFilter", colors.onFill.toArgb())
     rv.setTextViewText(R.id.widget_header, header)
     rv.setTextColor(R.id.widget_header, colors.onFill.toArgb())
     rv.setOnClickPendingIntent(R.id.widget_root, openTodayIntent(context))
+    rv.setOnClickPendingIntent(R.id.widget_settings, openSettingsIntent(context))
     rv.removeAllViews(R.id.widget_events)
 
     val paper = colors.paper.toArgb()
@@ -98,6 +105,18 @@ private fun openTodayIntent(context: Context): PendingIntent {
     }
     return PendingIntent.getActivity(
         context, 1001, intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+}
+
+private fun openSettingsIntent(context: Context): PendingIntent {
+    val intent = Intent(context, MainActivity::class.java).apply {
+        action = MainActivity.ACTION_WIDGET_OPEN_SETTINGS
+        data = Uri.parse("datebook://widget/settings")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
+    return PendingIntent.getActivity(
+        context, 1002, intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }
