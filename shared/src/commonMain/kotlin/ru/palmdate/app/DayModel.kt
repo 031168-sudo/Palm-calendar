@@ -43,6 +43,12 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
     )
     val state = _state.asStateFlow()
 
+    /** Запрос открыть карточку события (например, по нажатию на виджет). */
+    data class OpenRequest(val eventId: Long, val instanceStart: Long, val eventDate: LocalDate)
+
+    private val _openRequest = MutableStateFlow<OpenRequest?>(null)
+    val openRequest = _openRequest.asStateFlow()
+
     private var started = false
     private var loadJob: Job? = null
 
@@ -82,6 +88,21 @@ class DayModel(private val scope: CoroutineScope, private val backend: AppBacken
     fun shift(days: Long) = select(_state.value.date.plusDays(days))
     fun today() = select(LocalDate.now())
     fun dismissError() = _state.update { it.copy(error = null) }
+
+    /** Открыть карточку события из виджета: перейти на [anchorDate] и запросить показ карточки. */
+    fun openEvent(eventId: Long, instanceStart: Long, anchorDate: LocalDate, eventDate: LocalDate) {
+        select(anchorDate)
+        _openRequest.value = OpenRequest(eventId, instanceStart, eventDate)
+    }
+
+    fun consumeOpenRequest() { _openRequest.value = null }
+
+    /** Найти событие для открытия карточки (по id и началу раза) в день его начала. */
+    suspend fun eventForOpen(r: OpenRequest): PalmEvent? = withContext(ioDispatcher) {
+        val list = backend.eventsBetween(r.eventDate, r.eventDate.plusDays(1))
+        list.firstOrNull { it.eventId == r.eventId && it.instanceStart == r.instanceStart }
+            ?: list.firstOrNull { it.eventId == r.eventId }
+    }
 
     /** Настройки поменялись — перечитать календарь (начало недели, дни рождения…). */
     fun settingsChanged() {

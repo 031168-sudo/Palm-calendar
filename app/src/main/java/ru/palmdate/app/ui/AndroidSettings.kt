@@ -36,6 +36,7 @@ import ru.palmdate.app.LangMode
 import ru.palmdate.app.R
 import ru.palmdate.app.str
 import ru.palmdate.app.ui.theme.Palm
+import ru.palmdate.app.widget.AgendaWidgetUpdater
 
 private const val LATEST_APK = "https://github.com/031168-sudo/Palm-calendar/releases/latest/download/DateBook.apk"
 
@@ -46,12 +47,14 @@ class AndroidSettingsPlatform(private val ctx: Context, private val vm: DayViewM
     override fun setLangMode(mode: String) {
         Lang.setMode(LangMode.valueOf(mode))
         vm.settingsChanged()
+        AgendaWidgetUpdater.requestRefresh(ctx)
         ctx.findActivity()?.recreate() // пересоздаём экран, чтобы все тексты стали на новом языке
     }
 
     override fun onSettingsChanged() {
         vm.settingsChanged()
         BirthdayReminder.schedule(ctx)
+        AgendaWidgetUpdater.requestRefresh(ctx)
     }
 
     @Composable

@@ -509,4 +509,10 @@
     <string name="settings_data_hint_ios">Копия всего, что DateBook хранит сам: настройки, свои адреса, выбранные способы связи, адреса и номера контактов, прикреплённые к событиям файлы. Сами события, их типы и итоги — уже в вашем календаре.</string>
     <string name="settings_backup_restart">Закройте и снова откройте приложение — тогда применится всё.</string>
     <string name="err_add_file">Не удалось добавить файл</string>
+    <string name="widget_name">DateBook: расписание</string>
+    <string name="widget_description">Расписание на сегодня и завтра</string>
+    <string name="widget_today_header">Сегодня, %s</string>
+    <string name="widget_tomorrow_header">Завтра, %s</string>
+    <string name="widget_today_empty">На сегодня событий нет</string>
+    <string name="widget_no_permission">Откройте DateBook, чтобы разрешить доступ к календарю</string>
 </resources>

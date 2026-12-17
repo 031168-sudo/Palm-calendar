@@ -496,4 +496,10 @@
     <string name="settings_data_hint_ios">A copy of everything DateBook keeps itself: settings, your own addresses, chosen ways to contact people, contact addresses and numbers, files attached to events. The events themselves, with their types and results, are already in your calendar.</string>
     <string name="settings_backup_restart">Restart the app to apply everything.</string>
     <string name="err_add_file">Could not add the file</string>
+    <string name="widget_name">DateBook: agenda</string>
+    <string name="widget_description">Agenda for today and tomorrow</string>
+    <string name="widget_today_header">Today, %s</string>
+    <string name="widget_tomorrow_header">Tomorrow, %s</string>
+    <string name="widget_today_empty">No events today</string>
+    <string name="widget_no_permission">Open DateBook to allow calendar access</string>
 </resources>

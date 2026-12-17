@@ -115,6 +115,13 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
 
     var newAt by remember { mutableStateOf<LocalDateTime?>(if (DebugFlags.openNew > 0) LocalDateTime.now() else null) }
     var details by remember { mutableStateOf<PalmEvent?>(null) }
+    val openReq by model.openRequest.collectAsState()
+    LaunchedEffect(openReq) {
+        openReq?.let { req ->
+            model.eventForOpen(req)?.let { details = it }
+            model.consumeOpenRequest()
+        }
+    }
     val call = LocalCaller.current
     val mailer = LocalMailer.current
     var history by remember { mutableStateOf<ru.palmdate.app.model.ContactRef?>(null) }

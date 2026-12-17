@@ -1,9 +1,13 @@
 package ru.palmdate.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
+import ru.palmdate.app.widget.AgendaWidgetUpdater
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -21,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,12 +54,53 @@ private val PERMISSIONS = arrayOf(
 
 class MainActivity : ComponentActivity() {
     private val vm: DayViewModel by viewModels()
+    private val widgetOpen = MutableStateFlow<WidgetOpen?>(null)
 
     /** Язык приложения (Авто / Русский / English) действует и на системные окна — выбор даты и т.п. */
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(newBase)
         Lang.init(newBase)
         applyOverrideConfiguration(Lang.overrideConfiguration())
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleWidgetIntent(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AgendaWidgetUpdater.requestRefresh(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AgendaWidgetUpdater.requestRefresh(this)
+    }
+
+    private fun handleWidgetIntent(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_WIDGET_OPEN_TODAY -> widgetOpen.value = WidgetOpen.Today
+            ACTION_WIDGET_OPEN_EVENT -> {
+                val id = intent.getLongExtra(EXTRA_EVENT_ID, Long.MIN_VALUE)
+                if (id == Long.MIN_VALUE) return
+                val eventDate = parseIsoDate(intent.getStringExtra(EXTRA_EVENT_DATE)) ?: return
+                val anchorDate = parseIsoDate(intent.getStringExtra(EXTRA_ANCHOR_DATE)) ?: eventDate
+                widgetOpen.value = WidgetOpen.Event(
+                    eventId = id,
+                    instanceStart = intent.getLongExtra(EXTRA_INSTANCE_START, 0L),
+                    eventDate = eventDate,
+                    anchorDate = anchorDate,
+                )
+            }
+        }
+    }
+
+    private fun parseIsoDate(s: String?): LocalDate? {
+        val p = s?.split("-") ?: return null
+        if (p.size != 3) return null
+        return runCatching { LocalDate(p[0].toInt(), p[1].toInt(), p[2].toInt()) }.getOrNull()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +113,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         ru.palmdate.app.data.SettingsStore.init(this)
         BirthdayReminder.schedule(this)
+        handleWidgetIntent(intent)
         // Сгиб складного телефона: где он и как сложен телефон
         val hinge = mutableStateOf<ru.palmdate.app.ui.Hinge?>(null)
         lifecycleScope.launch {
@@ -103,6 +150,15 @@ class MainActivity : ComponentActivity() {
 
                 if (granted) {
                     LaunchedEffect(Unit) { vm.model.start() }
+                    val open by widgetOpen.collectAsState()
+                    LaunchedEffect(open) {
+                        when (val o = open) {
+                            is WidgetOpen.Today -> vm.model.today()
+                            is WidgetOpen.Event -> vm.model.openEvent(o.eventId, o.instanceStart, o.anchorDate, o.eventDate)
+                            null -> {}
+                        }
+                        if (open != null) widgetOpen.value = null
+                    }
                     ru.palmdate.app.ui.CallerHost { ru.palmdate.app.ui.MailHost(vm) { DayScreen(vm.model, remember { ru.palmdate.app.ui.AndroidSettingsPlatform(this@MainActivity, vm) }) } }
                 } else {
                     PermissionScreen { launcher.launch(PERMISSIONS) }
@@ -115,6 +171,25 @@ class MainActivity : ComponentActivity() {
     private fun hasAll() = PERMISSIONS.all {
         ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
     }
+
+    companion object {
+        const val ACTION_WIDGET_OPEN_TODAY = "ru.palmdate.app.action.WIDGET_OPEN_TODAY"
+        const val ACTION_WIDGET_OPEN_EVENT = "ru.palmdate.app.action.WIDGET_OPEN_EVENT"
+        const val EXTRA_EVENT_ID = "widget_event_id"
+        const val EXTRA_INSTANCE_START = "widget_instance_start"
+        const val EXTRA_EVENT_DATE = "widget_event_date"
+        const val EXTRA_ANCHOR_DATE = "widget_anchor_date"
+    }
+}
+
+private sealed interface WidgetOpen {
+    object Today : WidgetOpen
+    data class Event(
+        val eventId: Long,
+        val instanceStart: Long,
+        val eventDate: LocalDate,
+        val anchorDate: LocalDate,
+    ) : WidgetOpen
 }
 
 @Composable

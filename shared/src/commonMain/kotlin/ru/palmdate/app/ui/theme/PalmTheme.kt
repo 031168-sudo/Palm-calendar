@@ -142,6 +142,9 @@ private fun palette(t: ColorTheme, dark: Boolean, custom: Int = 0): PalmColors =
         else pal(0xFFFCF5F7, 0xFF2A1B22, 0xFF6E5A63, 0xFFB03A6E, 0xFFF9E1EC, 0xFFD6BCC7, 0xFFD84315).copy(fill = BONBON, onFill = ON_BONBON)
 }
 
+/** Цвета темы вне Compose (Android-виджет): те же, что и на экранах. */
+fun paletteFor(t: ColorTheme, dark: Boolean, custom: Int = 0): PalmColors = palette(t, dark, custom)
+
 /**
  * Цвета и шрифты приложения. Цвета переключаются вместе с темой телефона:
  * PalmTheme выставляет нужный набор, а всё, что их читает, перерисовывается.

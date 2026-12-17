@@ -21,6 +21,7 @@ import ru.palmdate.app.model.Outcome
 import ru.palmdate.app.model.PalmEvent
 import ru.palmdate.app.model.PhoneNumber
 import ru.palmdate.app.ui.TripDoc
+import ru.palmdate.app.widget.AgendaWidgetUpdater
 
 /** Android: системный календарь, контакты, Room и SharedPreferences за интерфейсом [AppBackend]. */
 class AndroidBackend(
@@ -42,22 +43,56 @@ class AndroidBackend(
     override suspend fun historyFor(lookupKey: String): List<PalmEvent> = repo.historyFor(lookupKey)
     override suspend fun contactStats(from: LocalDate): List<ContactStat> = repo.contactStats(from)
     override suspend fun location(eventId: Long): String? = repo.location(eventId)
-    override suspend fun setLocation(eventId: Long, place: String?) = repo.setLocation(eventId, place)
-    override suspend fun create(e: NewEvent): Long = repo.create(e)
-    override suspend fun setLink(eventId: Long, type: EventType?, contact: ContactRef?) = repo.setLink(eventId, type, contact)
-    override suspend fun setRepeat(e: PalmEvent, rrule: String?) = repo.setRepeat(e, rrule)
-    override fun setTitle(eventId: Long, title: String) = repo.setTitle(eventId, title)
-    override fun setNote(eventId: Long, note: String?) = repo.setNote(eventId, note)
-    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope) =
+    override suspend fun setLocation(eventId: Long, place: String?) {
+        repo.setLocation(eventId, place)
+        changed()
+    }
+    override suspend fun create(e: NewEvent): Long = repo.create(e).also { changed() }
+    override suspend fun setLink(eventId: Long, type: EventType?, contact: ContactRef?) {
+        repo.setLink(eventId, type, contact)
+        changed()
+    }
+    override suspend fun setRepeat(e: PalmEvent, rrule: String?) {
+        repo.setRepeat(e, rrule)
+        changed()
+    }
+    override fun setTitle(eventId: Long, title: String) {
+        repo.setTitle(eventId, title)
+        changed()
+    }
+    override fun setNote(eventId: Long, note: String?) {
+        repo.setNote(eventId, note)
+        changed()
+    }
+    override suspend fun setTime(e: PalmEvent, start: LocalDateTime, end: LocalDateTime, allDay: Boolean, scope: DeleteScope) {
         repo.setTime(e, start, end, allDay, scope)
+        changed()
+    }
     override fun reminders(eventId: Long): List<Int> = repo.reminders(eventId)
-    override fun setReminders(eventId: Long, minutes: List<Int>) = repo.setReminders(eventId, minutes)
-    override suspend fun deleteOne(e: PalmEvent) = repo.deleteOne(e)
-    override suspend fun deleteFollowing(e: PalmEvent) = repo.deleteFollowing(e)
-    override suspend fun delete(eventId: Long) = repo.delete(eventId)
+    override fun setReminders(eventId: Long, minutes: List<Int>) {
+        repo.setReminders(eventId, minutes)
+        changed()
+    }
+    override suspend fun deleteOne(e: PalmEvent) {
+        repo.deleteOne(e)
+        changed()
+    }
+    override suspend fun deleteFollowing(e: PalmEvent) {
+        repo.deleteFollowing(e)
+        changed()
+    }
+    override suspend fun delete(eventId: Long) {
+        repo.delete(eventId)
+        changed()
+    }
     override fun allCalendars(): List<CalendarInfo> = repo.allCalendars()
-    override suspend fun move(eventId: Long, targetCalendarId: Long): Long = repo.move(eventId, targetCalendarId)
-    override suspend fun setOutcome(e: PalmEvent, outcome: Outcome?, note: String?) = repo.setOutcome(e, outcome, note)
+    override suspend fun move(eventId: Long, targetCalendarId: Long): Long = repo.move(eventId, targetCalendarId).also { changed() }
+    override suspend fun setOutcome(e: PalmEvent, outcome: Outcome?, note: String?) {
+        repo.setOutcome(e, outcome, note)
+        changed()
+    }
+
+    private fun changed() = AgendaWidgetUpdater.requestRefresh(app)
 
     override fun invalidateContacts() = contacts.invalidate()
     override fun searchEmails(query: String): List<EmailContact> = contacts.searchEmails(query)
@@ -88,7 +123,10 @@ class AndroidBackend(
 
     override fun observeExternalChanges(onChange: () -> Unit) {
         val o = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) = onChange()
+            override fun onChange(selfChange: Boolean) {
+                onChange()
+                changed()
+            }
         }
         observer = o
         app.contentResolver.registerContentObserver(CalendarContract.Events.CONTENT_URI, true, o)
