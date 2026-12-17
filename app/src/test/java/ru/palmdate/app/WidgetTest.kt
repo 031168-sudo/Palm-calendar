@@ -216,7 +216,7 @@ class WidgetTest {
         colors: ru.palmdate.app.ui.theme.PalmColors,
         dark: Boolean,
     ) {
-        val rv = renderAgendaWidget(ctx, plan, colors, header, 250, 250, dark)
+        val rv = renderAgendaWidget(ctx, plan, colors, header, dark)
         val root = FrameLayout(ctx)
         val view = rv.apply(ctx, root)
         val px = 750 // 250dp при xxhdpi

@@ -126,7 +126,7 @@ internal object AgendaWidgetUpdater {
             } else {
                 listOf(AgendaItem.Empty(emptyText))
             }
-            val views = renderAgendaWidget(app, plan, colors, header, widthDp, heightDp, dark)
+            val views = renderAgendaWidget(app, plan, colors, header, dark)
             manager.updateAppWidget(id, views)
         }
         scheduleNext(app, now, events)
