@@ -270,6 +270,17 @@ button { font-family: inherit; }
 
 .btn-light:hover { background: #F4F1E8; transform: translateY(-1px); }
 
+.btn-soon { cursor: default; pointer-events: none; }
+
+.btn-soon-light {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .24);
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+
 .btn-small { padding: 8px 14px; border-radius: 11px; font-size: 0.88rem; }
 .btn-lg { padding: 15px 22px; font-size: 1.02rem; border-radius: 16px; }
 .btn-block { width: 100%; }
@@ -1070,8 +1081,6 @@ h2 {
   margin-bottom: 16px;
 }
 
-.dl-card-soon .dl-head { margin-bottom: 12px; }
-
 .dl-ic {
   width: 44px;
   height: 44px;
@@ -1087,26 +1096,12 @@ h2 {
 .dl-head h3 { margin: 0; font-size: 1.04rem; color: #fff; }
 .dl-head p { margin: 2px 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, .68); }
 
-.soon-badge {
-  margin-left: auto;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .22);
-  background: rgba(255, 255, 255, .14);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .dl-note {
   margin: 12px 0 0;
   font-size: 0.78rem;
   line-height: 1.5;
   color: rgba(255, 255, 255, .62);
 }
-
-.dl-card-soon .dl-note { margin-top: 0; }
 
 /* Подвал */
 .footer {
