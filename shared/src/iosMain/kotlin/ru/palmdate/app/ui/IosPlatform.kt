@@ -65,7 +65,10 @@ object IosPlatform : PlatformActions {
 /** Настройки, зависящие от системы. На iPhone пока только язык. */
 object IosSettings : SettingsPlatform {
     override val langMode: String get() = IosLang.mode
-    override fun setLangMode(mode: String) = IosLang.setMode(mode)
+    override fun setLangMode(mode: String) {
+        IosLang.setMode(mode)
+        IosWidgetBridge.updateSnapshot()
+    }
     override fun onSettingsChanged() {
         IosBirthdays.reschedule()
         IosWidgetBridge.updateSnapshot()
