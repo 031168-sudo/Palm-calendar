@@ -205,5 +205,5 @@ jobs:
         continue-on-error: true
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
-          ASC_VERSION=$(grep -oE 'MARKETING_VERSION: "[^"]+"' iosApp/project.yml | grep -oE '[0-9][0-9.]*') \
+          ASC_VERSION=$(grep -m1 -oE 'MARKETING_VERSION: "[^"]+"' iosApp/project.yml | grep -oE '[0-9][0-9.]*') \
           ASC_BUILD=${{ github.run_number }} python3 .github/scripts/asc_distribute.py

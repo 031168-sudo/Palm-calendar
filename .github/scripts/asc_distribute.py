@@ -3,7 +3,7 @@
 import os, sys, time, json, jwt, requests
 
 kid = os.environ["KEY_ID"]; iss = os.environ["ISSUER_ID"]
-ver = os.environ["ASC_VERSION"]; build = os.environ["ASC_BUILD"]
+ver = os.environ["ASC_VERSION"].strip().split()[0]; build = os.environ["ASC_BUILD"].strip().split()[0]
 key = open(os.path.expanduser(f"~/private_keys/AuthKey_{kid}.p8")).read()
 base = "https://api.appstoreconnect.apple.com"
 log = []
