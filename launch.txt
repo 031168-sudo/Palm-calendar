@@ -1,0 +1,6 @@
+ru.palmdate.app: 15879
+15879	0	UIKitApplication:ru.palmdate.app[ec36][rb-legacy]
+ru.palmdate.app: 17328
+17328	0	UIKitApplication:ru.palmdate.app[d789][rb-legacy]
+ru.palmdate.app: 18187
+18187	0	UIKitApplication:ru.palmdate.app[ecac][rb-legacy]

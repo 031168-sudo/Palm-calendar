@@ -1,0 +1,80 @@
+2026-12-26 17:20:04.232 Df DateBook[15879:c0dd] [com.apple.UserNotifications:Connections] [ru.palmdate.app] Creating a user notification center
+2026-12-26 17:20:04.232 Df DateBook[15879:c0dd] [com.apple.UserNotifications:Connections] [ru.palmdate.app] Removing all pending notification requests
+2026-12-26 17:20:04.235 Df DateBook[15879:c0dd] [com.apple.xpc:connection] [0x101a05850] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-26 17:20:04.235 A  DateBook[15879:c10c] (RunningBoardServices) didChangeInheritances
+2026-12-26 17:20:04.271 Df DateBook[15879:c0dd] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-26 17:20:04.274 Df DateBook[15879:c0dd] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10180c670> (806064A8-732C-47DB-B0B9-75E777437715)
+2026-12-26 17:20:04.277 Df DateBook[15879:c0dd] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:ru.palmdate.app-default  persistentID: 806064A8-732C-47DB-B0B9-75E777437715
+2026-12-26 17:20:04.277 Df DateBook[15879:c0dd] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-26 17:20:04.278 Df DateBook[15879:c0dd] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-26 17:20:04.279 Df DateBook[15879:c0dd] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-26 17:20:04.280 Df DateBook[15879:c0dd] [com.apple.contacts:CNTCCVersion2] CNTCCVersion2, app is coming into the foreground. reprompt? 0
+2026-12-26 17:20:04.296 A  DateBook[15879:c0dd] (EventKit) CADEventPredicate
+2026-12-26 17:20:04.420 Df DateBook[15879:c0dd] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:ru.palmdate.app-default  persistentID: 806064A8-732C-47DB-B0B9-75E777437715
+2026-12-26 17:20:04.422 A  DateBook[15879:c0dd] (EventKit) CADEventPredicate
+2026-12-26 17:20:04.424 A  DateBook[15879:c10c] (EventKit) CADEventPredicate
+2026-12-26 17:20:04.439 Df DateBook[15879:c0dd] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-26 17:20:04.441 Df DateBook[15879:c0dd] [com.apple.xpc:connection] [0x101a0a9c0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-26 17:20:04.442 A  DateBook[15879:c0dd] (EventKit) CADEventPredicate
+2026-12-26 17:20:04.456 A  DateBook[15879:c110] (EventKit) CADEventPredicate
+2026-12-26 17:20:04.457 Df DateBook[15879:c0dd] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:ru.palmdate.app-default  persistentID: 806064A8-732C-47DB-B0B9-75E777437715
+2026-12-26 17:20:04.501 Df DateBook[15879:c3b5] [com.apple.chrono:widget] reloadAllTimelines() - reloaded all timelines
+2026-12-26 17:20:04.501 Df DateBook[15879:c109] [com.apple.chrono:widget] reloadAllTimelines() - reloaded all timelines
+2026-12-26 17:20:04.502 Df DateBook[15879:c3b5] [com.apple.chrono:widget] reloadAllTimelines() - reloaded all timelines
+2026-12-26 17:20:04.537 Df DateBook[15879:c0dd] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:ru.palmdate.app-default  persistentID: 806064A8-732C-47DB-B0B9-75E777437715
+2026-12-26 17:20:04.541 Df DateBook[15879:c0dd] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-26 17:20:04.541 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-26 17:20:04.541 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for: <Sharedandroidx.compose.ui.window.UserInputView7: 0x101916110; frame = (0 0; 402 778); > force: 1
+2026-12-26 17:20:04.541 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _reloadInputViewsForKeyWindowSceneResponder: 1 force: 1, fromBecomeFirstResponder: 0 (automaticKeyboard: 1, reloadIdentifier: E748E525-420E-4D3F-B1B8-FC83EF5C2389)
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder: <Sharedandroidx.compose.ui.window.UserInputView7: 0x101916110; frame = (0 0; 402 778); >, automaticKeyboard: 1, force: 1
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, found custom inputView: <(null): 0x0>, customInputViewController: <(null): 0x0>
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, found inputAccessoryView: <(null): 0x0>
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, responderRequiresKeyboard 0 (automaticKeyboardEnabled: 1, activeInstance: <(null): 0x0>, self.isOnScreen: 0, requiresKBWhenFirstResponder: 0)
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, useKeyboard 0 (allowsSystemInputView: 1, !inputView <(null): 0x0>, responderRequiresKeyboard 0)
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, configuring _responderWithoutAutomaticAppearanceEnabled: <(null): 0x0> (_automaticAppearEnabled: 1)
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder, needsIVPlaceholder: 0, needsIAVPlaceholder: 0, needsInputSetWithPlaceholder: 0
+2026-12-26 17:20:04.542 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardSceneDelegate] _inputViewsForResponder returning: <<UIInputViewSet: 0x60000350a050>; (empty)>
+2026-12-26 17:20:04.543 Df DateBook[15879:c0dd] [com.apple.UIKit:UIPeripheralHost] endPlacementForInputViewSet: <<UIInputViewSet: 0x60000350a050>; (empty)> windowScene: <UIWindowScene: 0x10180c670; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 806064A8-732C-47DB-B0B9-75E777437715; activationState: UISceneActivationStateForegroundActive>
+2026-12-26 17:20:04.543 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardArbiterClientLog] -[_UIRemoteKeyboards prepareToMoveKeyboard:withIAV:isIAVRelevant:showing:notifyRemote:forScene:] position: {{0, 0}, {0, 0}} visible: 0; notifyRemote: 0; isMinimized: NO
+2026-12-26 17:20:04.543 Df DateBook[15879:c0dd] [com.apple.UIKit:KeyboardVisualMode] Show keyboard with visual mode windowed (0)
+2026-12-26 17:20:04.583 Df DateBook[15879:c0dd] [com.apple.network:activity] <nw_activity 50:1 [37D19FD7-CB59-4748-8C1A-6CC6FDD0D5AD] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 11905ms
+2026-12-26 17:20:04.583 Df DateBook[15879:c0dd] [com.apple.network:activity] <nw_activity 50:2 [D9D9883C-7673-4DA1-A9E2-175B52A0F246] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 11905ms
+2026-12-26 17:20:04.583 Df DateBook[15879:c0dd] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [37D19FD7-CB59-4748-8C1A-6CC6FDD0D5AD] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-26 17:20:04.583 Df DateBook[15879:c0dd] [com.apple.network:activity] Unset the global parent activity
+2026-12-26 17:20:04.842 A  DateBook[15879:c10c] (RunningBoardServices) didChangeInheritances
+2026-12-26 17:20:06.738 A  DateBook[15879:c0dd] (EventKit) CADEventPredicate
+2026-12-26 17:20:06.754 A  DateBook[15879:c0dd] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-26 17:20:06.769 Df calaccessd[14031:b1bc] [com.apple.calendar.database:CalendarDatabase] Commencing database save for client with identifier [calaccessd], name [DateBook].  Commit: [YES]
+2026-12-26 17:20:06.774 Df DateBook[15879:c0dd] [com.apple.eventkit:EventKit] Committed successfully
+2026-12-26 17:20:06.777 Df calaccessd[14031:b1bc] [com.apple.calendar.database:CalendarDatabase] Commencing database save for client with identifier [calaccessd], name [DateBook].  Commit: [YES]
+2026-12-26 17:20:06.781 Df DateBook[15879:c0dd] [com.apple.eventkit:EventKit] Committed successfully
+2026-12-26 17:20:06.783 Df calaccessd[14031:c1e7] [com.apple.calendar.database:CalendarDatabase] Commencing database save for client with identifier [calaccessd], name [DateBook].  Commit: [YES]
+2026-12-26 17:20:06.785 Df DateBook[15879:c0dd] [com.apple.eventkit:EventKit] Committed successfully
+2026-12-26 17:20:06.786 A  DateBook[15879:c0dd] (EventKit) CADEventPredicate
+2026-12-26 17:20:06.787 A  DateBook[15879:c3b5] (EventKit) CADEventPredicate
+2026-12-26 17:20:06.801 Df DateBook[15879:c3b5] [com.apple.chrono:widget] reloadAllTimelines() - reloaded all timelines
+2026-12-26 17:20:06.866 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.866 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildLibraryFromSourceToArchive - source
+2026-12-26 17:20:06.876 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildLibraryFromSourceToArchive - source): Time 9.772000 ms
+2026-12-26 17:20:06.877 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.877 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildLibraryFromSourceToArchive - source
+2026-12-26 17:20:06.886 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildLibraryFromSourceToArchive - source): Time 8.704083 ms
+2026-12-26 17:20:06.886 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.887 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildFunctions - pipeline
+2026-12-26 17:20:06.897 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildFunctions - pipeline): Time 10.354583 ms
+2026-12-26 17:20:06.898 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.898 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildFunctions - pipeline
+2026-12-26 17:20:06.899 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildFunctions - pipeline): Time 0.897333 ms
+2026-12-26 17:20:06.904 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.904 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildLibraryFromSourceToArchive - source
+2026-12-26 17:20:06.911 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildLibraryFromSourceToArchive - source): Time 7.096083 ms
+2026-12-26 17:20:06.911 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.911 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildLibraryFromSourceToArchive - source
+2026-12-26 17:20:06.926 Df MTLCompilerService[15976:c387] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildLibraryFromSourceToArchive - source): Time 14.539250 ms
+2026-12-26 17:20:06.926 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.926 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildFunctions - pipeline
+2026-12-26 17:20:06.928 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildFunctions - pipeline): Time 1.570125 ms
+2026-12-26 17:20:06.929 A  DateBook[15879:c0dd] (Metal) compiling shader
+2026-12-26 17:20:06.929 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation BEGIN (ParentProcessName=DateBook_15879) Build request: MTLBuildFunctions - pipeline
+2026-12-26 17:20:06.929 Df MTLCompilerService[15976:c389] (MTLCompiler) Compilation SUCCESS (ParentProcessName=DateBook_15879) (TYPE=MTLBuildFunctions - pipeline): Time 0.795166 ms
+2026-12-26 17:20:11.249 Df log[16352:0] [com.apple.log:] log run noninteractively, parent: 13141 (launchd_sim), args: 'log' 'show' '--last' '2m' '--style' 'compact' '--predicate' 'process == "DateBook" OR eventMessage CONTAINS "DateBook"'
