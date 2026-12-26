@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DateBook — a calendar where people come first</title>
+  <meta name="description" content="DateBook is a calendar for Android and iPhone in the spirit of Palm Date Book and Agendus: event types, contacts from your phone book, outcomes and conversation history, trips with documents, themes and a home-screen widget. Syncs with Google Calendar and Apple Calendar.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="DateBook — a calendar where people come first">
+  <meta property="og:description" content="Call Sergey, meet Olga, grab theatre tickets — all in one day. DateBook remembers who, what and how it went.">
+  <meta property="og:image" content="../assets/img/phone_en/1_day.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="../assets/icon.png">
+  <link rel="apple-touch-icon" href="../assets/icon.png">
+  <link rel="alternate" hreflang="ru" href="../index.html">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('datebook-theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<!-- Icons -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-event" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M5 20v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M8 12V9M12 12V9M16 12V9"/><path d="M8 5.5c0 .8-.7 1.2-.7 2M12 5.5c0 .8-.7 1.2-.7 2M16 5.5c0 .8-.7 1.2-.7 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1.5 1.5 0 0 1 0-3h4a5 5 0 0 0 0-10z"/><circle cx="7.5" cy="10.5" r="1" style="fill:currentColor;stroke:none"/><circle cx="10.5" cy="6.8" r="1" style="fill:currentColor;stroke:none"/><circle cx="15.2" cy="6.8" r="1" style="fill:currentColor;stroke:none"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 23-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 17h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="DateBook — home">
+      <span class="brand-mark"><img src="../assets/icon.png" alt="" width="40" height="40"></span>
+      <span class="brand-name">DateBook</span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#themes">Themes</a>
+      <a href="#devices">Widget &amp; tablets</a>
+    </nav>
+    <div class="topbar-actions">
+      <a class="lang-switch" href="../index.html" lang="ru" hreflang="ru" aria-label="Русская версия">RU</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Light or dark theme">
+        <svg class="ic ic-sun"><use href="#i-sun"/></svg>
+        <svg class="ic ic-moon"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-small btn-primary" href="#download">
+        Download
+        <svg class="ic"><use href="#i-download"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Calendar for Android and iPhone</p>
+        <h1>A calendar<br>where <em>people</em><br>come first</h1>
+        <p class="lead">Call Sergey, meet Olga, grab theatre tickets — all in one day. DateBook remembers not just events, but who, what and how it went.<span class="lead-hint">And that old Palm spirit: a crisp day view, event types and the person from your phone book.</span></p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="https://github.com/031168-sudo/Palm-calendar/releases/latest/download/DateBook.apk">
+            <svg class="ic"><use href="#i-download"/></svg>
+            Download for Android
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#screens">
+            See the screens
+            <svg class="ic"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+        <p class="micro">APK ≈ 18 MB · Android 8.0+ · iPhone — TestFlight</p>
+        <ul class="hero-badges">
+          <li><svg class="ic"><use href="#i-sync"/></svg>Google Calendar</li>
+          <li><svg class="ic"><use href="#i-calendar"/></svg>Apple Calendar</li>
+          <li><svg class="ic"><use href="#i-widget"/></svg>4×4 widget</li>
+          <li><svg class="ic"><use href="#i-moon"/></svg>Dark theme</li>
+        </ul>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone hero-phone hero-left">
+          <img src="../assets/img/phone_en/2_agenda.png" alt="" width="786" height="1702">
+        </div>
+        <div class="phone hero-phone hero-right">
+          <img src="../assets/img/phone_en/11_details_trip.png" alt="" width="786" height="1702">
+        </div>
+        <div class="phone hero-phone hero-main">
+          <img src="../assets/img/phone_en/1_day.png" alt="" width="786" height="1702">
+        </div>
+
+        <div class="float-chip chip-call">
+          <span class="chip-ic t-call"><svg class="ic"><use href="#i-phone"/></svg></span>
+          <span class="chip-tx"><b>Call · Ivan Petrov</b><small>Completed · 9:30–9:45</small></span>
+        </div>
+        <div class="float-chip chip-meeting">
+          <span class="chip-ic t-meeting"><svg class="ic"><use href="#i-users"/></svg></span>
+          <span class="chip-tx"><b>Meeting · Olga</b><small>Today, 13:00–14:00</small></span>
+        </div>
+        <div class="float-chip chip-trip">
+          <span class="chip-ic t-trip"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <span class="chip-tx"><b>Trip · Bolshoi Theatre</b><small>Ticket and address in the card</small></span>
+        </div>
+        <div class="float-chip chip-done">
+          <span class="chip-ic t-task"><svg class="ic"><use href="#i-check"/></svg></span>
+          <span class="chip-tx"><b>Outcome: done</b><small>A few words in history</small></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="type-strip" aria-label="Event types">
+        <span class="type-pill t-call"><svg class="ic"><use href="#i-phone"/></svg>Call</span>
+        <span class="type-pill t-meeting"><svg class="ic"><use href="#i-users"/></svg>Meeting</span>
+        <span class="type-pill t-task"><svg class="ic"><use href="#i-task"/></svg>Task</span>
+        <span class="type-pill t-trip"><svg class="ic"><use href="#i-pin"/></svg>Trip</span>
+        <span class="type-pill t-mail"><svg class="ic"><use href="#i-mail"/></svg>Mail</span>
+        <span class="type-pill t-event"><svg class="ic"><use href="#i-event"/></svg>Event</span>
+        <span class="type-pill t-birthday"><svg class="ic"><use href="#i-cake"/></svg>Birthday</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2>More than a calendar</h2>
+        <p class="lead">DateBook grew out of Palm Date Book and Agendus: a strict day view, but every event has a type, a person and an outcome.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <span class="feature-ic t-call"><svg class="ic"><use href="#i-phone"/></svg></span>
+          <h3>Six event types</h3>
+          <p>Call, meeting, task, trip, mail and event. Each has its own icon and colour, so the day reads at a glance.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-meeting"><svg class="ic"><use href="#i-users"/></svg></span>
+          <h3>People from your phone book</h3>
+          <p>An event is linked to a person: Call, Route, Write — one tap away. Phone number, address and email are right there.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-task"><svg class="ic"><use href="#i-history"/></svg></span>
+          <h3>Lightweight CRM</h3>
+          <p>Give every event an outcome: done, no answer, moved — plus a few words. Each person's history and your stats live in one place.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-mail"><svg class="ic"><use href="#i-sync"/></svg></span>
+          <h3>Everything in the system calendar</h3>
+          <p>Events live in your phone's calendar and sync with Google Calendar on Android and Apple Calendar on iPhone. They show up in any calendar app.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-trip"><svg class="ic"><use href="#i-pin"/></svg></span>
+          <h3>Trips with documents</h3>
+          <p>Place, route in maps and documents labelled Ticket, Boarding pass, Booking — right inside the event card.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-birthday"><svg class="ic"><use href="#i-repeat"/></svg></span>
+          <h3>Repeats like Google</h3>
+          <p>Every day, weekdays, days of the week, “second Wednesday” or “after N times”. And a choice: this occurrence only, this and following, or the whole series.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-event"><svg class="ic"><use href="#i-palette"/></svg></span>
+          <h3>Themes and your own colour</h3>
+          <p>Seven ready-made themes, dark mode and “My theme” in any colour. On Android also a 4×4 “Agenda” widget for your home screen.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-ic t-birthday"><svg class="ic"><use href="#i-lock"/></svg></span>
+          <h3>No accounts or servers</h3>
+          <p>No sign-ups, no DateBook cloud: your data stays in the phone's calendar and contacts. Interface in Russian and English.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screens -->
+  <section class="section section-band" id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Screens</p>
+        <h2>What it looks like</h2>
+        <p class="lead">Five calendar views, the event card, quick New, search and stats. Tap a thumbnail to take a closer look.</p>
+      </div>
+
+      <div class="show-thumbs" role="tablist" aria-label="DateBook screens">
+        <button class="thumb is-active" type="button" role="tab" aria-selected="true" data-target="day">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/1_day.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Day</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="agenda">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/2_agenda.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">List</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="week">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/3_week.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Week</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="month">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/4_month.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Month</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="year">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/5_year.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Year</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="details">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/6_details.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Card</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="new">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/8_new.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">New</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="when">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/9_new_when.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">When</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="trip">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/11_details_trip.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Trip</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="search">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/14_search.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Search</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="stats">
+          <span class="thumb-pic"><img src="../assets/img/phone_en/10_stats.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Stats</span>
+        </button>
+        <button class="thumb" type="button" role="tab" aria-selected="false" data-target="dark">
+          <span class="thumb-pic"><img src="../assets/img/phone_dark/1_day.png" alt="" loading="lazy"></span>
+          <span class="thumb-name">Dark</span>
+        </button>
+      </div>
+
+      <div class="show-stage" id="show-stage">
+        <article class="slide is-active" data-slide="day" data-tint="rgba(46, 125, 50, .20)">
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/1_day.png" alt="DateBook Day view: hours, events with coloured plaques and type icons" width="786" height="1702"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Day view</p>
+            <h3>The whole day at a glance</h3>
+            <p>Hours with dotted working and free time, colourful event plaques, duration lanes and a pinned all-day area. Tap an empty hour to create an event.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Type icon on the left: call, meeting, trip, mail</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>The bell shows whether a reminder is set</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Title lines adapt to how busy the day is</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">1 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="agenda" data-tint="rgba(47, 110, 181, .20)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/2_agenda.png" alt="DateBook List view: events day after day" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">List view</p>
+            <h3>What’s ahead, at a glance</h3>
+            <p>Events run day after day, starting with today. Weekends are highlighted in the theme colour, and multi-day trips show on every day they cover.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Past events of the day stay within reach</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Plaques take the calendar colour, icons take the type colour</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap the icon to call or open the route right away</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">2 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="week" data-tint="rgba(192, 57, 43, .16)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/3_week.png" alt="DateBook Week view: an hourly grid for the whole week" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Week view</p>
+            <h3>The whole week on an hourly grid</h3>
+            <p>Event blocks sit at their times and days, while multi-day events and trips stretch across every day they cover.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>All-day events sit above the grid</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Empty hours are marked with a pale dotted line</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>‹ › arrows move one week at a time</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">3 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="month" data-tint="rgba(217, 123, 31, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/4_month.png" alt="DateBook Month view: event bars on every day" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Month view</p>
+            <h3>See how busy every day is</h3>
+            <p>Each day cell holds coloured event bars. When there are many events, a “+5” counter appears, and the selected day is circled.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Weekends and holidays use the day-off colour</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Multi-day events show on every day</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap a day to jump straight to Day view</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">4 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="year" data-tint="rgba(107, 79, 160, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/5_year.png" alt="DateBook Year view: all twelve months" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Year view</p>
+            <h3>The whole year at once</h3>
+            <p>All twelve months on one screen: handy for picking a date for an event or simply seeing what the year holds.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Today is marked with a circle</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Weekends in red, like paper calendars</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap a date to open that day</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">5 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="details" data-tint="rgba(192, 57, 43, .16)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/6_details.png" alt="DateBook event card for a call to Ivan Petrov" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Event card</p>
+            <h3>Everything about an event in one place</h3>
+            <p>When, calendar, phone and address; Call, Route and History buttons; documents, outcome, repeat and reminders.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>An outcome like Done, No answer or Moved turns reminders off</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Phone and address come from the contact</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Mail goes through the phone’s mail app, no passwords</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">6 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="new" data-tint="rgba(30, 58, 110, .20)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/8_new.png" alt="DateBook New window: choosing an event type" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">New event</p>
+            <h3>Start with the type</h3>
+            <p>Call, meeting, task, trip, mail or event — one tap, and then just pick a person, a time and a note.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>The type sets the icon, colour and action buttons</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>You can attach a file while creating the event</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>The title builds itself: “Call: Sergey”</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">7 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="when" data-tint="rgba(15, 139, 141, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/9_new_when.png" alt="DateBook When step: start and end, repeat, reminders" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">When step</p>
+            <h3>Time, repeat and reminder</h3>
+            <p>Start and end with arrows or a clock picker, quick buttons “In an hour”, “Tomorrow 10:00”, “Mon 10:00”, duration, repeat and reminder.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>“Custom…” repeats every N days, weeks, months or years</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>For months — “second Wednesday” or “last Friday”</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Events can span several days</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">8 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="trip" data-tint="rgba(107, 79, 160, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/11_details_trip.png" alt="DateBook trip card: address, route and documents" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Trip</p>
+            <h3>Tickets, address and route at hand</h3>
+            <p>Theatre, cinema, a journey or a business trip — all of these are Trips. The card holds the place, a Route button and labelled documents.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Ticket, Boarding pass, Booking, Document</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap a trip icon in the list to open the route</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Files are included in Android backups</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">9 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="search" data-tint="rgba(47, 110, 181, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/14_search.png" alt="DateBook search window" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Search</p>
+            <h3>Finds by person, note and outcome</h3>
+            <p>Searches titles, notes, contact names, addresses and outcomes — from two years back to two years ahead. Results are grouped by date with regular event rows.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Repeating events appear once per occurrence</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Month and day on the left, today in red</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap a result to open the event card</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">10 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="stats" data-tint="rgba(46, 125, 50, .18)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_en/10_stats.png" alt="DateBook stats window: calls, meetings and emails by contact" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Stats</p>
+            <h3>How many calls and meetings with each person</h3>
+            <p>For 30 days, a year or all time: completed calls and meetings, sent emails — per person, sortable by column.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Counts events with outcome “Done” and emails marked “Sent”</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Outcomes and stats live in each contact’s history</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Add a few words to any outcome</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">11 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide" data-slide="dark" data-tint="rgba(30, 58, 110, .28)" hidden>
+          <div class="slide-phone">
+            <div class="phone"><img src="../assets/img/phone_dark/1_day.png" alt="DateBook dark theme, Day view" width="786" height="1702" loading="lazy"></div>
+          </div>
+          <div class="slide-copy">
+            <p class="eyebrow">Dark theme</p>
+            <h3>The same day, in the dark</h3>
+            <p>Light or dark — follow the phone or pick your own. Calendar and type colours stay recognisable in any theme.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Mode: same as phone, light or dark</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Each of the seven themes has a light and a dark variant</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Applies instantly, no restart</li>
+            </ul>
+            <div class="show-nav">
+              <button class="arrow" type="button" data-step="-1" aria-label="Previous screen"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+              <span class="show-count" aria-live="polite">12 / 12</span>
+              <button class="arrow" type="button" data-step="1" aria-label="Next screen"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Themes -->
+  <section class="section" id="themes">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Appearance</p>
+        <h2>Seven themes — and yours</h2>
+        <p class="lead">Classic PDA, Green, Burgundy, Graphite, Sand, Pink — and “My theme”, where the colour is set with sliders or an #RRGGBB code. Every theme has a light and a dark variant.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="theme-rail">
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/classic_light.png" alt="Classic PDA theme, light" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#1E3A6E"></span><span><b>Classic</b><small>light</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/classic_dark.png" alt="Classic PDA theme, dark" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#6E9BE2"></span><span><b>Classic</b><small>dark</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/green_light.png" alt="Green theme" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#2F6B45"></span><span><b>Green</b><small>light</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/burgundy_light.png" alt="Burgundy theme" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#7A2436"></span><span><b>Burgundy</b><small>light</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/graphite_dark.png" alt="Graphite theme, dark" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#4A4F58"></span><span><b>Graphite</b><small>dark</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/sand_dark.png" alt="Sand theme, dark" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#A8834A"></span><span><b>Sand</b><small>dark</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/pink_light.png" alt="Pink theme, Bonbon" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch" style="--sw:#F1A7CC"></span><span><b>Pink</b><small>light</small></span></figcaption>
+        </figure>
+        <figure class="theme-card">
+          <div class="phone"><img src="../assets/img/themes/color_picker.png" alt="Custom theme colour picker" width="786" height="1702" loading="lazy"></div>
+          <figcaption><span class="swatch swatch-rainbow"></span><span><b>My theme</b><small>any colour</small></span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Widget and big screens -->
+  <section class="section section-band" id="devices">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Widget and big screens</p>
+        <h2>DateBook nearby — and on a tablet</h2>
+      </div>
+      <div class="devices-grid">
+        <article class="device-card">
+          <div class="device-visual widget-visual">
+            <div class="widget-shot">
+              <img src="../assets/img/widget/widget_agenda_light.png" alt="DateBook 4×4 Agenda widget, light theme" width="750" height="750" loading="lazy">
+            </div>
+            <div class="widget-shot widget-shot-2">
+              <img src="../assets/img/widget/widget_agenda_dark.png" alt="DateBook 4×4 Agenda widget, dark theme" width="750" height="750" loading="lazy">
+            </div>
+          </div>
+          <div class="device-copy">
+            <p class="eyebrow"><svg class="ic"><use href="#i-widget"/></svg>Android · 4×4 widget</p>
+            <h3>Agenda on your home screen</h3>
+            <p>Today’s events, and below them the next days in a row, just like in List view. Colours and fonts follow the selected theme, weekend headers are red, and background transparency is set with a slider.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Tap an event to open its card</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>The gear in the header opens widget settings</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Updates on changes, at midnight and when today’s events end</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="device-card">
+          <div class="device-visual tablet-visual">
+            <div class="tablet-frame">
+              <img src="../assets/img/tablet_land/1_day.png" alt="DateBook on a tablet: calendar on the left, event card on the right" width="2560" height="1600" loading="lazy">
+            </div>
+          </div>
+          <div class="device-copy">
+            <p class="eyebrow"><svg class="ic"><use href="#i-tablet"/></svg>Tablets and foldables</p>
+            <h3>Two columns on a wide screen</h3>
+            <p>On a tablet and an unfolded foldable, the calendar takes the left side and the selected event card the right. In “laptop” mode the calendar is on top, the card and buttons below.</p>
+            <ul class="slide-points">
+              <li><svg class="ic"><use href="#i-check"/></svg>Rotating and folding don’t reset the screen</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>The same logic on Android and iPhone</li>
+              <li><svg class="ic"><use href="#i-check"/></svg>Font scale and large text are supported</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section class="section download" id="download">
+    <div class="wrap">
+      <div class="download-card">
+        <div class="download-copy">
+          <span class="download-icon"><img src="../assets/icon.png" alt="" width="72" height="72"></span>
+          <h2>Try DateBook</h2>
+          <p>A calendar for Android and iPhone that puts people first. No sign-up, syncs with your system calendar, free updates.</p>
+          <ul class="download-points">
+            <li><svg class="ic"><use href="#i-check"/></svg>Russian and English, light and dark theme</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Events are visible in Google Calendar and Apple Calendar</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Android 8.0+ and iPhone</li>
+          </ul>
+        </div>
+        <div class="download-cards">
+          <div class="dl-card">
+            <div class="dl-head">
+              <span class="dl-ic"><svg class="ic"><use href="#i-download"/></svg></span>
+              <div>
+                <h3>Android</h3>
+                <p>Google Calendar · APK ≈ 18 MB</p>
+              </div>
+            </div>
+            <a class="btn btn-light btn-block" href="https://github.com/031168-sudo/Palm-calendar/releases/latest/download/DateBook.apk">
+              <svg class="ic"><use href="#i-download"/></svg>
+              Download APK
+            </a>
+            <p class="dl-note">Latest build from GitHub Releases · coming to RuStore</p>
+          </div>
+          <div class="dl-card dl-card-soon">
+            <div class="dl-head">
+              <span class="dl-ic"><svg class="ic"><use href="#i-calendar"/></svg></span>
+              <div>
+                <h3>iPhone</h3>
+                <p>Apple Calendar · TestFlight</p>
+              </div>
+              <span class="soon-badge">soon</span>
+            </div>
+            <p class="dl-note">The iPhone version is being built and tested in TestFlight. A public link will appear together with the App Store release.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark-sm"><img src="../assets/icon.png" alt="" width="32" height="32"></span>
+      <div>
+        <b>DateBook</b>
+        <p>A calendar in the spirit of Palm Date Book and Agendus for Android and iPhone.</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/031168-sudo/Palm-calendar" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 DateBook</span>
+    <span>Screenshots — sample data from the app.</span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+</body>
+</html>
