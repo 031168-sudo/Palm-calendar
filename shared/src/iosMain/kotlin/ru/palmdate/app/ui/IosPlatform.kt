@@ -18,6 +18,7 @@ import platform.Foundation.stringByAddingPercentEncodingWithAllowedCharacters
 import platform.UIKit.UIApplication
 import ru.palmdate.app.IosLang
 import ru.palmdate.app.IosStore
+import ru.palmdate.app.IosWidgetBridge
 import ru.palmdate.app.model.ContactRef
 import ru.palmdate.app.model.PalmEvent
 
@@ -65,7 +66,10 @@ object IosPlatform : PlatformActions {
 object IosSettings : SettingsPlatform {
     override val langMode: String get() = IosLang.mode
     override fun setLangMode(mode: String) = IosLang.setMode(mode)
-    override fun onSettingsChanged() = IosBirthdays.reschedule()
+    override fun onSettingsChanged() {
+        IosBirthdays.reschedule()
+        IosWidgetBridge.updateSnapshot()
+    }
     override fun onWidgetSettingsChanged() = IosWidgetBridge.updateSnapshot()
 
     @Composable
