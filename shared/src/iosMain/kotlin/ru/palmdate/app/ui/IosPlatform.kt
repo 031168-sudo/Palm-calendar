@@ -66,6 +66,7 @@ object IosSettings : SettingsPlatform {
     override val langMode: String get() = IosLang.mode
     override fun setLangMode(mode: String) = IosLang.setMode(mode)
     override fun onSettingsChanged() = IosBirthdays.reschedule()
+    override fun onWidgetSettingsChanged() = IosWidgetBridge.updateSnapshot()
 
     @Composable
     override fun BirthdayNotifySwitch(on: Boolean, onChange: (Boolean) -> Unit) {

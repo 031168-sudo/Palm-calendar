@@ -88,6 +88,7 @@ class EventKitBackend : AppBackend {
     }
 
     private var authorized = false
+    val hasCalendarAccess: Boolean get() = authorized
 
     private fun requestAccess() {
         val done: (Boolean, platform.Foundation.NSError?) -> Unit = { ok, _ ->
@@ -330,6 +331,10 @@ class EventKitBackend : AppBackend {
     override var hiddenCalendars: Set<Long> = emptySet()
 
     override suspend fun eventsBetween(from: LocalDate, toExclusive: LocalDate): List<PalmEvent> =
+        fetch(from, toExclusive).map { toPalm(it) }.filter { visible(it) }.sortedBy { it.start }
+
+    /** То же, но без корутины — для снимка виджета (вызывается с главного потока). */
+    fun eventsNow(from: LocalDate, toExclusive: LocalDate): List<PalmEvent> =
         fetch(from, toExclusive).map { toPalm(it) }.filter { visible(it) }.sortedBy { it.start }
 
     override fun daysWithEvents(from: LocalDate, toExclusive: LocalDate): Set<LocalDate> =

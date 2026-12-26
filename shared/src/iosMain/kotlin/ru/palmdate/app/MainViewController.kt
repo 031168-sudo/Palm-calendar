@@ -39,6 +39,7 @@ fun MainViewController(): UIViewController {
     }), backend)
     model.start()
     ru.palmdate.app.ui.IosBirthdays.start(backend)
+    IosWidgetBridge.attach(backend, model)
     if (platform.Foundation.NSProcessInfo.processInfo.environment["DATEBOOK_SEED"] != null) seedDemo(backend)
     return ComposeUIViewController(configure = { onFocusBehavior = androidx.compose.ui.uikit.OnFocusBehavior.DoNothing }) {
         // Строка состояния и системные окна (выбор даты, меню) — под выбранный режим: светлая / тёмная / как в телефоне
