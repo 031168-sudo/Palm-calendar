@@ -7,6 +7,8 @@ on:
     paths-ignore:
       - '.github/*-trigger.txt'
       - '.github/testers-change.txt'
+      - 'site/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
