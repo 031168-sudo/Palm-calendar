@@ -146,7 +146,7 @@ def update_metadata():
             "violenceCartoonOrFantasy", "violenceRealisticProlongedGraphicOrSadistic", "violenceRealistic",
         ]}
         attrs = {**{k: False for k in booleans}, **strings,
-                 "ageRatingOverride": "NONE", "ageRatingOverrideV2": "NONE", "koreaAgeRatingOverride": "NONE"}
+                 "ageRatingOverrideV2": "NONE", "koreaAgeRatingOverride": "NONE"}
         res = patch(f"/v1/ageRatingDeclarations/{age['id']}", "ageRatingDeclarations", age["id"], attrs)
         print("age rating:", "ok" if res else "fail")
 
@@ -249,11 +249,32 @@ def upload_screenshots(shots_dir):
                     print("uploaded", loc, device, f.name)
 
 
+def attach_build():
+    aid = app_id()
+    ver = find_version(aid)
+    vid = ver["id"]
+    r = requests.get(BASE + "/v1/builds", headers={"Authorization": "Bearer " + TOKEN}, params={
+        "filter[app]": aid, "filter[preReleaseVersion.version]": META["version"],
+        "limit": 20, "sort": "-uploadedDate"})
+    builds = r.json().get("data", [])
+    valid = [b for b in builds if b["attributes"].get("processingState") == "VALID"]
+    print("builds:", [(b["attributes"].get("version"), b["attributes"].get("processingState")) for b in builds[:5]])
+    if not valid:
+        print("no VALID build for", META["version"])
+        return
+    b = valid[0]
+    res = api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {
+        "data": {"type": "builds", "id": b["id"]}})
+    print("attach build", b["attributes"].get("version"), "ok" if res is not None else "fail")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "metadata"
     if cmd == "metadata":
         update_metadata()
     elif cmd == "screenshots":
         upload_screenshots(sys.argv[2])
+    elif cmd == "build":
+        attach_build()
     else:
         raise SystemExit("unknown command " + cmd)
