@@ -137,6 +137,8 @@ def main():
     raw = Path(sys.argv[1])
     final = Path(sys.argv[2])
     for lang in ("ru", "en"):
+        # В App Store Connect английская локаль называется en-US
+        loc = "en-US" if lang == "en" else lang
         for kind in ("iphone", "ipad"):
             folder = raw / lang / kind
             if not folder.exists():
@@ -146,9 +148,9 @@ def main():
                 if key not in CAPTIONS[lang]:
                     continue
                 eyebrow, headline = CAPTIONS[lang][key]
-                compose(src, final / lang / kind / (key + ".png"), eyebrow, headline,
+                compose(src, final / loc / kind / (key + ".png"), eyebrow, headline,
                         dark=(key == "09_day_dark"), kind=kind)
-                print("made", final / lang / kind / (key + ".png"))
+                print("made", final / loc / kind / (key + ".png"))
 
 
 if __name__ == "__main__":

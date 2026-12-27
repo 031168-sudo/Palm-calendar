@@ -62,14 +62,20 @@ jobs:
       - name: Capture store screenshots
         run: bash .github/scripts/ios_store_shots.sh store_raw
 
-      - name: Publish raw screenshots
+      - name: Make store images (captions + frames)
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow 2>/dev/null || python3 -m pip install --quiet pillow
+          python3 docs/appstore/make_store_images.py store_raw store_final
+
+      - name: Publish store screenshots
         if: always()
         run: |
           git config user.name "ci"; git config user.email "ci@example.com"
-          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r store_raw/* /tmp/pub/ 2>/dev/null || true
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/final
+          cp -r store_final/* /tmp/pub/final/ 2>/dev/null || true
           git checkout --orphan store-screens
           git rm -rf . >/dev/null 2>&1 || true
-          cp -r /tmp/pub/* . 2>/dev/null || true
+          cp -r /tmp/pub/final . 2>/dev/null || true
           git add . 2>/dev/null || true
           git commit -m "Скриншоты для App Store, run ${{ github.run_number }}" || exit 0
           git push -f origin store-screens
