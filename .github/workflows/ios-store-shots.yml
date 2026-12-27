@@ -1,0 +1,75 @@
+name: iOS store screenshots
+
+# Собирает приложение для симулятора и снимает экраны для карточек App Store:
+# iPhone (6.3") и iPad 13", на русском и английском. Снимки — в ветку store-screens.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ '.github/ios-store-trigger.txt' ]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Pick Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          LATEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$LATEST" ] && sudo xcode-select -s "$LATEST" || true
+          xcodebuild -version
+
+      - name: Build Kotlin framework
+        run: |
+          set -o pipefail
+          gradle :shared:linkDebugFrameworkIosSimulatorArm64 2>&1 | tee fw.log || {
+            ERR=$(grep -E "^e: " fw.log | sed -e 's#file:///Users/runner/work/[^/]*/[^/]*/##' -e 's/%/%25/g' | head -150 | sed ':a;N;$!ba;s/\n/%0A/g')
+            [ -n "$ERR" ] && echo "::error title=Ошибки Kotlin iOS::$ERR"
+            exit 1
+          }
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      - name: Build app for simulator
+        run: |
+          set -o pipefail
+          cd iosApp
+          xcodebuild -project DateBook.xcodeproj -scheme DateBook -configuration Debug \
+            -sdk iphonesimulator -arch arm64 -derivedDataPath build \
+            KMP_TARGET=iosSimulatorArm64 build 2>&1 | tee ../xc.log || {
+            ERR=$(grep -E "error:" ../xc.log | sed -e 's/%/%25/g' | head -60 | sed ':a;N;$!ba;s/\n/%0A/g')
+            [ -n "$ERR" ] && echo "::error title=Ошибки Xcode::$ERR"
+            exit 1
+          }
+
+      - name: Capture store screenshots
+        run: bash .github/scripts/ios_store_shots.sh store_raw
+
+      - name: Publish raw screenshots
+        if: always()
+        run: |
+          git config user.name "ci"; git config user.email "ci@example.com"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r store_raw/* /tmp/pub/ 2>/dev/null || true
+          git checkout --orphan store-screens
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -r /tmp/pub/* . 2>/dev/null || true
+          git add . 2>/dev/null || true
+          git commit -m "Скриншоты для App Store, run ${{ github.run_number }}" || exit 0
+          git push -f origin store-screens

@@ -104,8 +104,14 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import ru.palmdate.app.time.*
 
-/** Только для проверки на симуляторе: сразу открыть окно «Новое» (1) или его последний шаг (2). */
-object DebugFlags { var openNew: Int = 0 }
+/** Только для проверки на симуляторе/скриншотов: сразу открыть нужное окно. */
+object DebugFlags {
+    var openNew: Int = 0
+    var openDetailsType: String? = null
+    var showStats: Boolean = false
+    var showSearch: Boolean = false
+    var showSettings: Boolean = false
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -128,9 +134,22 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
     var history by remember { mutableStateOf<ru.palmdate.app.model.ContactRef?>(null) }
     var pickDate by remember { mutableStateOf(false) }
     var showCalendars by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
-    var showStats by remember { mutableStateOf(false) }
-    var showSearch by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(DebugFlags.showSettings) }
+    var showStats by remember { mutableStateOf(DebugFlags.showStats) }
+    var showSearch by remember { mutableStateOf(DebugFlags.showSearch) }
+
+    // Скриншоты для магазина: открыть карточку первого события нужного типа, когда список загрузится
+    var debugDetailsOpened by remember { mutableStateOf(false) }
+    LaunchedEffect(state.events) {
+        val want = DebugFlags.openDetailsType
+        if (!debugDetailsOpened && want != null) {
+            val hit = state.events.firstOrNull { it.type?.name == want }
+            if (hit != null) {
+                details = hit
+                debugDetailsOpened = true
+            }
+        }
+    }
     // Новое событие из статистики: тип и человек выбраны заранее
     var newPreset by remember {
         mutableStateOf<Pair<EventType, ru.palmdate.app.model.ContactRef>?>(
