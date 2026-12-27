@@ -268,6 +268,46 @@ def attach_build():
     print("attach build", b["attributes"].get("version"), "ok" if res is not None else "fail")
 
 
+def update_review():
+    """Заполняет App Review Information (контакт берётся из секретов, в репозиторий не пишется)."""
+    aid = app_id()
+    vid = find_version(aid)["id"]
+    first = os.environ.get("ASC_REVIEW_FIRST", "").strip()
+    last = os.environ.get("ASC_REVIEW_LAST", "").strip()
+    phone = os.environ.get("ASC_REVIEW_PHONE", "").strip()
+    email = os.environ.get("ASC_REVIEW_EMAIL", "").strip()
+    if not (first and last and phone and email):
+        raise SystemExit("Нужны секреты ASC_REVIEW_FIRST, ASC_REVIEW_LAST, ASC_REVIEW_PHONE, ASC_REVIEW_EMAIL")
+    notes = (
+        "DateBook is an offline calendar and lightweight CRM. No account, no server, "
+        "no analytics or third-party SDKs; events and contacts stay on the device. "
+        "On first launch please allow access to the calendar and contacts. "
+        "No demo account is required. Russian and English are supported."
+    )
+    attrs = {
+        "contactFirstName": first,
+        "contactLastName": last,
+        "contactPhone": phone,
+        "contactEmail": email,
+        "demoAccountRequired": False,
+        "notes": notes,
+    }
+    r = requests.get(BASE + f"/v1/appStoreVersions/{vid}/appStoreReviewDetail",
+                     headers={"Authorization": "Bearer " + TOKEN})
+    existing = r.json().get("data") if r.status_code == 200 else None
+    if existing:
+        res = patch(f"/v1/appStoreReviewDetails/{existing['id']}", "appStoreReviewDetails",
+                    existing["id"], attrs)
+        print("review detail update:", "ok" if res else "fail")
+    else:
+        res = api("POST", "/v1/appStoreReviewDetails", {"data": {
+            "type": "appStoreReviewDetails",
+            "attributes": attrs,
+            "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}},
+        }})
+        print("review detail create:", "ok" if res else "fail")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "metadata"
     if cmd == "metadata":
@@ -276,5 +316,7 @@ if __name__ == "__main__":
         upload_screenshots(sys.argv[2])
     elif cmd == "build":
         attach_build()
+    elif cmd == "review":
+        update_review()
     else:
         raise SystemExit("unknown command " + cmd)

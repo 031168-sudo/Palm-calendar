@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Что обновить: metadata, screenshots, build или all"
+        description: "Что обновить: metadata, screenshots, build, review или all"
         required: true
         default: all
         type: choice
@@ -14,6 +14,7 @@ on:
           - metadata
           - screenshots
           - build
+          - review
 
 jobs:
   store:
@@ -34,6 +35,10 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_REVIEW_FIRST: ${{ secrets.ASC_REVIEW_FIRST }}
+          ASC_REVIEW_LAST: ${{ secrets.ASC_REVIEW_LAST }}
+          ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
+          ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
           MODE: ${{ inputs.mode }}
         run: |
           pip3 install --quiet pyjwt cryptography requests
@@ -45,4 +50,7 @@ jobs:
           fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "build" ]; then
             python3 .github/scripts/asc_store.py build
+          fi
+          if [ "$MODE" = "review" ]; then
+            python3 .github/scripts/asc_store.py review
           fi
