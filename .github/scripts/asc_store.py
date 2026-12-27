@@ -166,6 +166,7 @@ def update_metadata():
             "description": data["description"],
             "keywords": data["keywords"],
             "promotionalText": data["promotionalText"],
+            "whatsNew": data.get("whatsNew", ""),
             "supportUrl": META["urls"][loc]["support"],
             "marketingUrl": META["urls"][loc]["marketing"],
         }
