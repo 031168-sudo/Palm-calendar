@@ -108,7 +108,7 @@ def update_metadata():
     print("app", aid, "version", ver["attributes"]["versionString"], vid)
 
     # Название/права/релиз
-    res = patch(f"/v1/appStoreVersions/{vid}", "appStoreVersions",
+    res = patch(f"/v1/appStoreVersions/{vid}", "appStoreVersions", vid,
                 {"copyright": META["copyright"], "releaseType": "AFTER_APPROVAL"})
     print("version attrs:", "ok" if res else "fail")
     res = api("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {
