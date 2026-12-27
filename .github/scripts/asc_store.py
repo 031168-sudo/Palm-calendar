@@ -166,7 +166,8 @@ def update_metadata():
             "description": data["description"],
             "keywords": data["keywords"],
             "promotionalText": data["promotionalText"],
-            "whatsNew": data.get("whatsNew", ""),
+            # whatsNew для первой версии Apple через API не даёт менять
+            # (STATE_ERROR: Attribute 'whatsNew' cannot be edited at this time).
             "supportUrl": META["urls"][loc]["support"],
             "marketingUrl": META["urls"][loc]["marketing"],
         }

@@ -1,8 +1,31 @@
 # App Store — публикация DateBook
 
-Состояние на 27.12.2026. Всё, что сделано для App Store, лежит в `main` репозитория
+Состояние на 28.12.2026. Всё, что сделано для App Store, лежит в `main` репозитория
 `031168-sudo/Palm-calendar`; откатывать коммиты `3524582..29790f2` не стали — они рабочие,
 просто публикация ещё не закончена.
+
+## Обновление 28.12.2026
+
+- Скриншоты App Store загружены в App Store Connect: `ru` и `en-US`, iPhone `APP_IPHONE_61`
+  (1206×2622, 9 шт.) и iPad `APP_IPAD_PRO_3GEN_129` (2064×2752, 9 шт.) — из ветки `store-screens`
+  (`final/...`), workflow `iOS store screenshots` теперь сам собирает картинки
+  (`docs/appstore/make_store_images.py`) и коммитит только `final/`. Шрифты — в `docs/appstore/fonts/`
+  (на macOS нет системных DejaVu). Сырые снимки и `final` также в артефакте прогона.
+- К версии 1.0 привязана сборка **1.0 (62)** (в ней кнопка «Политика конфиденциальности» в настройках;
+  сборка 62 в TestFlight).
+- App Privacy: пользователь заполнил вручную — **Data Not Collected**.
+- App Review Information заполнено через API (`asc-store.yml mode=review`): контакт Андрей Макаров,
+  +79032440001, info@alfanomy.ru, демо-аккаунт не требуется; данные контакта лежат в secrets
+  `ASC_REVIEW_FIRST/LAST/PHONE/EMAIL`.
+- Поле «Что нового» (`whatsNew`) для первой версии Apple через API менять не даёт
+  (`STATE_ERROR: Attribute 'whatsNew' cannot be edited at this time`) — убрано из `update_metadata`,
+  в `metadata.json` текст остаётся для App Store Connect/ручного заполнения.
+- Видео App Preview (886×1920, 24 fps, ~25 с, H.264, без звука) — `docs/appstore/DateBook-appstore-preview-ru.mp4`
+  и `DateBook-appstore-preview-en-US.mp4`, собирается `docs/appstore/make_preview_video.py` из сырых
+  снимков iPhone (артефакт `store-shots-N`). В App Store Connect ещё не загружалось.
+- Осталось: посмотреть скриншоты/видео, при желании загрузить видео в App Store Connect, проверить
+  заполнение App Review / цены и отправить версию 1.0 на проверку (API отправки пока нет — руками
+  или дописать `reviewSubmissions`).
 
 ## Карточка в App Store Connect
 
