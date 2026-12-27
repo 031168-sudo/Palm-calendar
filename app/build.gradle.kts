@@ -16,7 +16,7 @@ android {
         // Номер сборки из GitHub Actions — чтобы каждая новая версия ставилась поверх старой
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build
-        versionName = "0.1.$build"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -29,11 +29,20 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Release-подпись для RuStore: keystore и пароли приходят из GitHub Actions secrets
+        // (см. .github/workflows/build.yml). Сам keystore в репозиторий не кладём.
+        create("release") {
+            storeFile = file(System.getenv("RELEASE_KEYSTORE_PATH") ?: "release.keystore")
+            storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: ""
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: ""
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

@@ -307,12 +307,9 @@
     <string name="settings_birthdays">Birthdays from contacts</string>
     <string name="settings_cal_contacts">Calendars and contacts</string>
     <string name="settings_check_connection">Check connection</string>
-    <string name="settings_check_update">Check for updates</string>
-    <string name="settings_checking">Checking…</string>
     <string name="settings_data">Data</string>
     <string name="settings_data_hint">A copy of everything DateBook stores itself: event types and contacts, outcomes, chosen numbers and addresses, settings. The events themselves are already in Google.</string>
     <string name="settings_defaults">Event defaults</string>
-    <string name="settings_download">Download</string>
     <string name="time_start">Start</string>
     <string name="time_end">End</string>
     <string name="err_time_not_applied">The calendar did not accept the new time</string>
@@ -347,9 +344,6 @@
     <string name="settings_time_step">Time step</string>
     <string name="settings_title">Settings</string>
     <string name="settings_to">to</string>
-    <string name="settings_update_available">New version available: 0.1.%d</string>
-    <string name="settings_update_failed">Could not check: no internet?</string>
-    <string name="settings_update_latest">You have the latest version</string>
     <string name="settings_view">View</string>
     <string name="settings_week_starts">Week starts</string>
     <string name="settings_which_show">which to show</string>

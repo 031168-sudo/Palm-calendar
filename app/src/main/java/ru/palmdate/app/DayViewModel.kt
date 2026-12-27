@@ -12,7 +12,7 @@ import ru.palmdate.app.data.ContactsRepository
 
 /**
  * Android-обёртка над общей моделью экрана [DayModel]: создаёт календарь/контакты/базу,
- * отдаёт то, что только для Android (почтовые черновики, резервная копия, проверка обновлений).
+ * отдаёт то, что только для Android (почтовые черновики, резервная копия).
  */
 class DayViewModel(app: Application) : AndroidViewModel(app) {
     private val contacts = ContactsRepository(app)
@@ -31,18 +31,6 @@ class DayViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun importBackup(text: String): Int = withContext(Dispatchers.IO) { backup.import(text) }
         .also { settingsChanged() }
-
-    /** Номер последней сборки на GitHub (или null, если не удалось узнать). */
-    suspend fun latestBuild(): Int? = withContext(Dispatchers.IO) {
-        runCatching {
-            val c = java.net.URL("https://api.github.com/repos/031168-sudo/Palm-calendar/releases/latest")
-                .openConnection() as java.net.HttpURLConnection
-            c.connectTimeout = 10_000; c.readTimeout = 10_000
-            c.setRequestProperty("Accept", "application/vnd.github+json")
-            val body = c.inputStream.bufferedReader().use { it.readText() }
-            org.json.JSONObject(body).getString("tag_name").removePrefix("build-").toInt()
-        }.getOrNull()
-    }
 
     /** Письмо события с черновиком. */
     suspend fun mailLink(eventId: Long): ru.palmdate.app.data.MailLink? = withContext(Dispatchers.IO) { repo.mailLink(eventId) }

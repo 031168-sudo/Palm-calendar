@@ -8,6 +8,7 @@ on:
       - '.github/*-trigger.txt'
       - '.github/testers-change.txt'
       - 'site/**'
+      - 'docs/rustore/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

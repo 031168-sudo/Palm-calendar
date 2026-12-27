@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Собирает скриншоты для карточки RuStore (1080×1920, 9:16) из снимков экрана приложения.
+
+Использование: python3 docs/rustore/make_store_images.py [папка_со_снимками]
+По умолчанию берёт site/assets/img/phone и пишет docs/rustore/screenshots/01_*.jpg ...
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+FONT_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+FONT_SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# (исходный снимок, надпись сверху, заголовок)
+SHOTS = [
+    ("1_day.png", "Вид «День»", "Весь день\nкак на ладони"),
+    ("2_agenda.png", "Вид «Список»", "Что впереди —\nодним взглядом"),
+    ("3_week.png", "Вид «Неделя»", "Вся неделя\nна сетке часов"),
+    ("4_month.png", "Вид «Месяц»", "Плотность дней\nвидна сразу"),
+    ("6_details.png", "Карточка события", "Всё о событии\nв одном окне"),
+    ("8_new.png", "Новое событие", "Начните с типа"),
+    ("11_details_trip.png", "Выезд", "Адрес, маршрут\nи документы"),
+    ("14_search.png", "Поиск", "Найдёт по человеку\nи заметке"),
+    ("10_stats.png", "Статистика", "Звонки и встречи\nпо людям"),
+]
+
+PAPER = (248, 247, 242)
+INK = (30, 58, 110)
+EYEBROW = (192, 57, 43)
+W, H = 1080, 1920
+
+
+def fit_font(path, text, max_width, start, min_size=24):
+    size = start
+    while size > min_size:
+        f = ImageFont.truetype(path, size)
+        w = max(f.getlength(line) for line in text.split("\n"))
+        if w <= max_width:
+            return f
+        size -= 2
+    return ImageFont.truetype(path, min_size)
+
+
+def compose(src, dst, eyebrow, headline):
+    shot = Image.open(src).convert("RGB")
+    margin_top = 70
+    eb_size = 30
+    head_size = 74
+    head_gap = 18
+
+    base = Image.new("RGB", (W, H), PAPER)
+    draw = ImageDraw.Draw(base)
+
+    eb_font = ImageFont.truetype(FONT_SANS_BOLD, eb_size)
+    eb_w = eb_font.getlength(eyebrow)
+    draw.text(((W - eb_w) / 2, margin_top), eyebrow, font=eb_font, fill=EYEBROW)
+
+    head_font = fit_font(FONT_SERIF, headline, W - 120, head_size)
+    bbox = draw.multiline_textbbox((0, 0), headline, font=head_font, align="center", spacing=head_gap)
+    head_h = bbox[3] - bbox[1]
+    y = margin_top + eb_size + 24
+    draw.multiline_text(((W - (bbox[2] - bbox[0])) / 2 - bbox[0], y - bbox[1]), headline,
+                        font=head_font, fill=INK, align="center", spacing=head_gap)
+    top = max(372, y + head_h + 52)
+
+    shot_w = min(650, W - 120)
+    shot_h = round(shot.height * shot_w / shot.width)
+    max_h = H - top - 64
+    if shot_h > max_h:
+        shot_h = max_h
+        shot_w = round(shot.width * shot_h / shot.height)
+    shot_img = shot.resize((shot_w, shot_h), Image.LANCZOS)
+    x = (W - shot_w) // 2
+    radius = 42
+    border = 6
+
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sd.rounded_rectangle((x - border, top - border + 18, x + shot_w + border, top + shot_h + border + 18),
+                         radius=radius + border, fill=(22, 48, 94, 85))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(30))
+    base = Image.alpha_composite(base.convert("RGBA"), shadow)
+
+    frame = Image.new("RGBA", (shot_w + border * 2, shot_h + border * 2), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(frame)
+    fd.rounded_rectangle((0, 0, frame.width - 1, frame.height - 1), radius=radius + border, fill=(255, 255, 255, 255))
+    mask = Image.new("L", (shot_w, shot_h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, shot_w - 1, shot_h - 1), radius=radius, fill=255)
+    shot_rgba = shot_img.convert("RGBA")
+    shot_rgba.putalpha(mask)
+    frame.alpha_composite(shot_rgba, (border, border))
+    base.alpha_composite(frame, (x - border, top - border))
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    base.convert("RGB").save(dst, "JPEG", quality=92, optimize=True)
+
+
+def main():
+    src_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site/assets/img/phone"
+    out_dir = ROOT / "docs/rustore/screenshots"
+    for old in out_dir.glob("*"):
+        if old.is_file():
+            old.unlink()
+    for i, (name, eyebrow, headline) in enumerate(SHOTS, 1):
+        src = src_dir / name
+        if not src.exists():
+            raise SystemExit(f"нет снимка {src}")
+        dst = out_dir / f"{i:02d}_{Path(name).stem}.jpg"
+        compose(src, dst, eyebrow, headline)
+        print("made", dst.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

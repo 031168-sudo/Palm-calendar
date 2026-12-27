@@ -53,6 +53,23 @@
 - Коммиты завершать строками атрибуции из системных указаний.
 - `git push` пишет «repository moved» — это нормально: `git push origin HEAD:main`. Не делать `--amend` отправленных коммитов.
 
+## Публикация в RuStore (состояние на 27.12.2026)
+
+Подробности, тексты карточки и команды — **`docs/rustore/README.md`** (читать перед любой работой с RuStore).
+Коротко:
+
+- Аккаунт RuStore — **Alfanomy** (как в проекте Claude; секреты API называются `RUSTORE_KEY_ID`,
+  `RUSTORE_PRIVATE_KEY`). Первую версию и карточку добавляют руками в RuStore Консоли; после этого
+  новые версии — через workflow `RuStore publish` (`.github/workflows/rustore.yml`, `tools/rustore_store.py`,
+  режимы `inspect` / `prepare` / `submit`).
+- Подготовлено в `main`: release-подпись из секретов (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`,
+  `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`; ключ на сервере `/home/andrey/DateBook-keys/`),
+  `versionName = 1.0.0`, `versionCode` = номер прогона `Build APK`, в релиз `build-N` кладётся
+  `DateBook-release.apk`; убрана проверка обновлений через GitHub и разрешение `INTERNET`;
+  иконка 512×512 и 9 скриншотов 1080×1920 — `docs/rustore/`, тексты — `docs/rustore/metadata.json`.
+- Ещё не сделано: включить GitHub Pages (ссылка политики), завести секреты в GitHub Actions
+  Palm-calendar, создать приложение в RuStore Консоли и загрузить первую версию, пройти модерацию.
+
 ## Публикация в App Store (состояние на 27.12.2026)
 
 Полный чек-лист, ID карточки, команды и известные грабли — **`docs/appstore/README.md`** (читать перед любой работой с App Store).
@@ -290,6 +307,15 @@
 - 26.12 (iPhone, просьба Андрея): виджет 4×4 «Расписание» (WidgetKit) в приложении iPhone. Цель `DateBookWidget` (`iosApp/DateBookWidget/DateBookWidget.swift`, `type: app-extension`, `ru.palmdate.app.widget`, семейства medium/large); общий снимок расписания пишется из `shared/src/iosMain/.../IosWidgetBridge.kt` в App Group `group.ru.palmdate.app` (`agenda_snapshot`), читается виджетом и обновляется через `WidgetCenter.reloadAllTimelines()` по уведомлению `DateBookWidgetNeedsReload`; App Group включена вручную в developer.apple.com для обоих App ID (`ru.palmdate.app` и `ru.palmdate.app.widget`), entitlements — `iosApp/Entitlements/*.entitlements`. Виджет показывает сегодня и ближайшие дни (дни без событий пропускаются), выходные цветом темы, плашки календарей, цвета выбранной темы и прозрачность фона (`AppSettings.widgetTransparency` теперь сохраняется в `IosStore`), шестерёнка открывает общее окно «Настройки виджета» (`WidgetSettingsSheet`), тап по событию/пустому месту открывает приложение/карточку через схему `datebook://` (`MainViewController` → `IosWidgetBridge.handleUrl` → `DayModel.openEvent`/`today`/`openWidgetSettings`), при смене темы/языка/прозрачности снимок обновляется. Проверено: iOS-симулятор (`iOS app (simulator)` — сборка и запуск зелёные, лог показывает reloadAllTimelines), Android build-289/290 не затронуты; в TestFlight отправлена сборка #60; раздача внешним тестировщикам сначала не сработала (после добавления второго таргета `grep` по `project.yml` вернул версию дважды «0.2 0.2», Apple отвечал 500) — исправлено в `ios-testflight.yml` и `asc_distribute.py`, сборка #60 добавлена в группу «Семья», статус проверки Apple `WAITING_FOR_REVIEW`; сам виджет на реальном iPhone ещё не проверялось.
 
 - 27.12 (App Store, подготовка к публикации): добавлены workflow `asc-inspect.yml` и `asc-store.yml`, скрипты `.github/scripts/asc_inspect.py`, `asc_store.py`, `ios_store_shots.sh`, `docs/appstore/metadata.json`, `docs/appstore/make_store_images.py`, страницы `site/privacy.html`, `site/support.html`, `site/en/{privacy,support}.html`; iPhone-версия поднята до 1.0 (`iosApp/project.yml`), сборка TestFlight #61 версии 1.0 собрана и роздана. В App Store Connect (app id `6823162694`) заполнены тексты `ru`/`en-US`, категории, возрастной рейтинг, копирайт `2026 Alfanomy`, права и ссылки; скриншоты не загружены, сборка к карточке не привязана, App Privacy и App Review Information не заполнены, GitHub Pages не включён. Подробности и чек-лист — `docs/appstore/README.md`. Прогон `Tests and screenshots` run `52114129676` упал из-за 429 Maven Central на Robolectric (не код) — повторить. Андрей попросил оставить коммиты и карточку как есть; информация сохранена здесь и в `docs/appstore/README.md` для будущих сессий.
+
+- 27.12 (нынешнее число; RuStore, начало публикации): версия Android поднята до `1.0.0` (`versionCode` = номер
+  прогона), добавлена release-подпись из GitHub Secrets (`RELEASE_KEYSTORE_*`), `build.yml` собирает
+  `DateBook-release.apk` в релизе `build-N` (рядом с отладочным). Убраны кнопка «Проверить обновление»
+  (ходила на GitHub API) и разрешение `INTERNET`; обновления — через RuStore. Подготовлены карточка,
+  иконка 512×512, 9 скриншотов 1080×1920, `tools/rustore_store.py`, workflow `RuStore publish` и памятка
+  `docs/rustore/README.md` (аккаунт Alfanomy, секреты `RUSTORE_KEY_ID`/`RUSTORE_PRIVATE_KEY`).
+  Проверено: сборка/тесты CI (см. отчёт), release-APK — после заведения секретов подписи; на телефоне Андрея
+  и в RuStore ещё не проверялось. Ключ подписи — `/home/andrey/DateBook-keys/` (нужна копия у Андрея).
 
 - 17.12 (Android, просьба Андрея): виджет 4×4 «Расписание» на главном экране. Показывает события на сегодня (сверху «на весь день», ниже по времени; прошедшие скрыты), а если остаётся место — дальше подряд ближайшие события по дням, как в «Списке»: заголовок «Завтра, 18 декабря» или «Вт, 22 декабря», дни без событий пропускаются (если следующее событие через 5 дней — покажет его). Выходные (сб/вс) в заголовках дней — цветом выходного из темы (`nowLine`), как в «Списке». Строки событий — с бледной скруглённой плашкой цвета календаря (в тёмной теме плотнее, у отменённых бледнее), полоска календаря слева, время, название и вторая строка как в «Списке»; все цвета и шапка — из выбранной темы (светлая/тёмная как в телефоне), при смене темы/языка в настройках виджет обновляется. Тап по событию открывает его карточку (`MainActivity` → `DayModel.openEvent` → `DayScreen`), тап по пустому месту — приложение на сегодня; шестерёнка справа в шапке открывает отдельное окно «Настройки виджета» (`WidgetSettingsSheet`) с ползунком «Прозрачность фона» 0–100% (`AppSettings.widgetTransparency`, входит в резервную копию): меняется только фон карточки и шапки, текст, полоски и плашки остаются; изменение сразу перерисовывает виджет. Обновляется при изменениях из приложения и календаря, в полночь, в конце сегодняшних событий и по `updatePeriodMillis` (30 мин); данные берутся на 31 день вперёд. Код: `app/src/main/java/ru/palmdate/app/widget/` (`AgendaWidgetPlan`, `AgendaWidgetRenderer`, `AgendaWidgetUpdater`, `AgendaWidgetProvider`), `res/layout/widget_*.xml`, `res/xml/agenda_widget_info.xml`, `paletteFor` в `PalmTheme.kt`. Тесты и скриншоты — `WidgetTest` (`screenshots/widget/widget_agenda_light.png`, `_dark.png`). Android: build-283; фон/шапка/рамка/плашки рисуются shape-drawable (без растянутых bitmap), края чёткие; сборка, тесты и эмулятор зелёные; на телефоне Андрея не проверялось. iPhone-виджет тогда не делали — сделан 26.12.
 

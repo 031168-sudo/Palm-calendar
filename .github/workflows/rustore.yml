@@ -1,0 +1,37 @@
+name: RuStore publish
+
+# Управление версией в RuStore через Public API.
+# Первую версию и карточку (название, иконка, категория, разрешения) добавляют
+# руками в RuStore Консоли; после этого API умеет загружать новые версии.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Что сделать: inspect, prepare или submit"
+        required: true
+        default: inspect
+        type: choice
+        options:
+          - inspect
+          - prepare
+          - submit
+
+jobs:
+  rustore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update RuStore
+        env:
+          RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
+          RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          echo "mode=$MODE"
+          if [ -z "$RUSTORE_KEY_ID" ] || [ -z "$RUSTORE_PRIVATE_KEY" ]; then
+            echo "::error::Нужны секреты RUSTORE_KEY_ID и RUSTORE_PRIVATE_KEY (RuStore Console -> Компания -> API RuStore)"
+            exit 1
+          fi
+          pip3 install --quiet --break-system-packages cryptography requests certifi 2>/dev/null || pip3 install --quiet cryptography requests certifi
+          python3 tools/rustore_store.py "$MODE"

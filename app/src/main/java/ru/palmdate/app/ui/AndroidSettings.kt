@@ -2,8 +2,6 @@ package ru.palmdate.app.ui
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,9 +36,7 @@ import ru.palmdate.app.str
 import ru.palmdate.app.ui.theme.Palm
 import ru.palmdate.app.widget.AgendaWidgetUpdater
 
-private const val LATEST_APK = "https://github.com/031168-sudo/Palm-calendar/releases/latest/download/DateBook.apk"
-
-/** Android-часть настроек: язык (с пересозданием окна), разрешение на уведомления, почтовая программа, резервная копия, обновления. */
+/** Android-часть настроек: язык (с пересозданием окна), разрешение на уведомления, почтовая программа, резервная копия. */
 class AndroidSettingsPlatform(private val ctx: Context, private val vm: DayViewModel) : SettingsPlatform {
     override val langMode: String get() = Lang.mode.name
 
@@ -117,27 +113,6 @@ class AndroidSettingsPlatform(private val ctx: Context, private val vm: DayViewM
             /* ---------- О приложении ---------- */
             SettingsSection(str(R.string.settings_about))
             Text("DateBook ${BuildConfig.VERSION_NAME}", style = Palm.body, color = Palm.ink)
-            var update by remember { mutableStateOf<String?>(null) }
-            var newer by remember { mutableStateOf(false) }
-            Spacer(Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PalmButton(str(R.string.settings_check_update)) {
-                    scope.launch {
-                        update = str(R.string.settings_checking)
-                        val latest = vm.latestBuild()
-                        newer = latest != null && latest > BuildConfig.VERSION_CODE
-                        update = when {
-                            latest == null -> str(R.string.settings_update_failed)
-                            newer -> str(R.string.settings_update_available, latest)
-                            else -> str(R.string.settings_update_latest)
-                        }
-                    }
-                }
-                if (newer) PalmButton(str(R.string.settings_download), filled = true) {
-                    ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LATEST_APK)))
-                }
-            }
-            update?.let { Text(it, style = Palm.small, color = Palm.inkSoft, modifier = Modifier.padding(top = 6.dp)) }
     }
 }
 

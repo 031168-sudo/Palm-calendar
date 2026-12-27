@@ -306,12 +306,9 @@
     <string name="settings_birthdays">Дни рождения из контактов</string>
     <string name="settings_cal_contacts">Календари и контакты</string>
     <string name="settings_check_connection">Проверить подключение</string>
-    <string name="settings_check_update">Проверить обновление</string>
-    <string name="settings_checking">Проверяю…</string>
     <string name="settings_data">Данные</string>
     <string name="settings_data_hint">Копия всего, что DateBook хранит сам: типы и контакты событий, итоги, выбранные номера и адреса, настройки. Сами события и так в Google.</string>
     <string name="settings_defaults">События по умолчанию</string>
-    <string name="settings_download">Скачать</string>
     <string name="time_start">Начало</string>
     <string name="time_end">Конец</string>
     <string name="err_time_not_applied">Календарь не принял новое время</string>
@@ -346,9 +343,6 @@
     <string name="settings_time_step">Шаг времени</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_to">до</string>
-    <string name="settings_update_available">Есть новая версия 0.1.%d</string>
-    <string name="settings_update_failed">Не удалось проверить: нет интернета?</string>
-    <string name="settings_update_latest">У вас последняя версия</string>
     <string name="settings_view">Вид</string>
     <string name="settings_week_starts">Неделя начинается</string>
     <string name="settings_which_show">какие показывать</string>

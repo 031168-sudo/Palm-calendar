@@ -7,3 +7,6 @@ build/
 /captures
 .externalNativeBuild
 .cxx
+# release-ключ подписи (кладётся в CI из secrets, в git не попадает)
+app/release.keystore
+*.p12
