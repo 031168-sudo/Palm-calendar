@@ -2,6 +2,8 @@ package ru.palmdate.app.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,6 +115,10 @@ class AndroidSettingsPlatform(private val ctx: Context, private val vm: DayViewM
             /* ---------- О приложении ---------- */
             SettingsSection(str(R.string.settings_about))
             Text("DateBook ${BuildConfig.VERSION_NAME}", style = Palm.body, color = Palm.ink)
+            Spacer(Modifier.height(6.dp))
+            PalmButton(str(R.string.settings_privacy_policy)) {
+                ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ru.palmdate.app.ui.PRIVACY_POLICY_URL)))
+            }
     }
 }
 

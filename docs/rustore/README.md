@@ -66,7 +66,7 @@
 - **Категория:** Продуктивность (если в списке есть «Бизнес» — можно уточнить)
 - **Возрастное ограничение:** 0+
 - **Поисковые теги:** `календарь`, `ежедневник`, `планировщик`, `задачи`, `CRM`
-- **Способы связи:** email `info@alfanomy.ru`
+- **Способы связи:** email `info@alfanomy.ru`, сайт `https://alfanomy.ru/datebook/`
 - **Политика конфиденциальности:**
   `https://031168-sudo.github.io/Palm-calendar/privacy.html`
 - **Поддержка:** `https://031168-sudo.github.io/Palm-calendar/support.html`

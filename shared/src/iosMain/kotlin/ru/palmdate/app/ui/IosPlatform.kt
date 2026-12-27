@@ -2,6 +2,7 @@ package ru.palmdate.app.ui
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
@@ -147,5 +148,9 @@ object IosSettings : SettingsPlatform {
         val info = platform.Foundation.NSBundle.mainBundle.infoDictionary
         val version = (info?.get("CFBundleShortVersionString") as? String ?: "") + " (" + (info?.get("CFBundleVersion") as? String ?: "") + ")"
         androidx.compose.material3.Text("DateBook $version", style = ru.palmdate.app.ui.theme.Palm.body, color = ru.palmdate.app.ui.theme.Palm.ink)
+        androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(6.dp))
+        PalmButton(ru.palmdate.app.str("settings_privacy_policy")) {
+            NSURL.URLWithString(PRIVACY_POLICY_URL)?.let { UIApplication.sharedApplication.openURL(it, emptyMap<Any?, Any?>(), null) }
+        }
     }
 }

@@ -336,6 +336,7 @@
     <string name="settings_no_reminder">без напоминания</string>
     <string name="settings_open">Открывать</string>
     <string name="settings_port">Порт</string>
+    <string name="settings_privacy_policy">Политика конфиденциальности</string>
     <string name="settings_remind">Напоминать</string>
     <string name="settings_reset">сбросить</string>
     <string name="settings_server">Сервер %s</string>

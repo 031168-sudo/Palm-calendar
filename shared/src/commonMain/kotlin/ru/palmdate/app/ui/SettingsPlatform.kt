@@ -3,6 +3,9 @@ package ru.palmdate.app.ui
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 
+/** Ссылка на политику конфиденциальности (для карточки RuStore и раздела «О приложении»). */
+const val PRIVACY_POLICY_URL = "https://031168-sudo.github.io/Palm-calendar/privacy.html"
+
 /** То, что в настройках зависит от системы: язык, уведомления, почтовая программа, резервная копия, обновления. */
 interface SettingsPlatform {
     /** "AUTO" / "RU" / "EN". */

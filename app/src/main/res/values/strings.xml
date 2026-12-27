@@ -337,6 +337,7 @@
     <string name="settings_no_reminder">no reminder</string>
     <string name="settings_open">Open on</string>
     <string name="settings_port">Port</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
     <string name="settings_remind">Remind</string>
     <string name="settings_reset">reset</string>
     <string name="settings_server">%s server</string>
