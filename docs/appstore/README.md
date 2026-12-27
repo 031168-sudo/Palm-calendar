@@ -1,35 +1,131 @@
 # App Store — публикация DateBook
 
-Состояние на 27.12.2026.
+Состояние на 27.12.2026. Всё, что сделано для App Store, лежит в `main` репозитория
+`031168-sudo/Palm-calendar`; откатывать коммиты `3524582..29790f2` не стали — они рабочие,
+просто публикация ещё не закончена.
 
-## Что уже сделано
+## Карточка в App Store Connect
 
-- В App Store Connect есть приложение **DateBook Календарь** (`ru.palmdate.app`, id `6823162694`), черновик версии **1.0** в состоянии `PREPARE_FOR_SUBMISSION`.
-- `iosApp/project.yml` поднят до версии 1.0; сборка TestFlight №61 (версия 1.0) запускается workflow `iOS TestFlight` (файл `.github/testflight-trigger.txt`).
-- Заполнены тексты карточки на русском (`ru`) и английском (`en-US`): название, подзаголовок, описание, ключевые слова, промо-текст, ссылки поддержки/маркетинга/политики; категории «Продуктивность» и «Бизнес»; возрастной рейтинг (все пункты «нет»); копирайт `2026 Alfanomy`.
-- Страницы политики конфиденциальности и поддержки лежат в `site/`: `privacy.html`, `support.html`, `en/privacy.html`, `en/support.html`. Адреса в карточке — `https://031168-sudo.github.io/Palm-calendar/...` (нужно один раз включить GitHub Pages).
-- Workflow `iOS store screenshots` снимает сырые экраны на симуляторах iPhone (6.3") и iPad 13" на русском и английском в ветку `store-screens` (`ru/iphone/*.png`, `en/ipad/*.png`).
-- `docs/appstore/make_store_images.py` собирает из сырых снимков готовые картинки с подписями в духе промо-страницы (фон, заголовок, рамка).
-- `docs/appstore/metadata.json` — тексты и адреса карточки.
-- Workflow `ASC store` (`mode=metadata|screenshots|build|all`) заполняет карточку и загружает скриншоты через App Store Connect API.
+- Приложение: **DateBook Календарь** / **DateBook Calendar**, bundle `ru.palmdate.app`,
+  App Store Connect app id `6823162694`.
+- Черновик версии **1.0**: id `38e8ea7c-b050-499c-8e49-75ba2740b30e`,
+  состояние `PREPARE_FOR_SUBMISSION`, тип выпуска `AFTER_APPROVAL`,
+  копирайт `2026 Alfanomy`, `contentRightsDeclaration = DOES_NOT_USE_THIRD_PARTY_CONTENT`.
+- Заполнено через API (workflow `ASC store`, режим `metadata`):
+  - локализация версии `ru` (id `5d3dd520-0495-4710-b923-dc761aab266e`) и созданная `en-US`:
+    название, подзаголовок, описание, ключевые слова, промо-текст, ссылки поддержки,
+    маркетинга и политики конфиденциальности;
+  - локализации карточки приложения `ru` (id `b86d7997-fcb5-43a8-bb93-2fdf23376677`) и `en-US`:
+    название, подзаголовок, ссылка на политику;
+  - категории: основная `PRODUCTIVITY`, дополнительная `BUSINESS`;
+  - возрастной рейтинг: id `706a8a4f-a6c9-4f45-8fba-47ebdfc184f7`, все пункты «нет»
+    (`ageRatingOverrideV2 = NONE`, `koreaAgeRatingOverride = NONE`).
+- **Скриншоты в App Store Connect НЕ загружены.** Наборы `appScreenshotSets` пустые.
+- **Сборка к версии 1.0 НЕ привязана** (`mode=build` ещё не запускали).
+  В TestFlight сборка **#61** версии **1.0** собрана и роздана тестировщикам.
+- **App Privacy (конфиденциальность приложения) не заполнено** — нужно указать
+  `Data Not Collected` (приложение без сервера, аналитики и сторонних SDK).
+- **App Review Information** (`appStoreReviewDetail`) не заполнено — в API отчёт показывает `null`.
+- **GitHub Pages не включён**, поэтому ссылки политики/поддержки
+  `https://031168-sudo.github.io/Palm-calendar/...` пока не открываются; workflow `Pages` падает.
+- Соглашения/цена/доступность (Agreements, Tax, Banking; цена «Бесплатно»; EU DSA trader)
+  через API не проверялись и не менялись.
+
+## Файлы и workflows
+
+- `iosApp/project.yml`: `MARKETING_VERSION` поднят до `1.0` (у обоих таргетов — приложения и виджета).
+- `.github/testflight-trigger.txt`: номер для запуска `iOS TestFlight` (сейчас `1798387000`,
+  сборка #61 уже ушла).
+- `.github/ios-store-trigger.txt`: триггер `iOS store screenshots` (сейчас `1798387200`).
+- `.github/scripts/ios_store_shots.sh` + `.github/workflows/ios-store-shots.yml`:
+  собирают приложение для симулятора, снимают сырые экраны iPhone 6.3" и iPad 13" на `ru` и `en`
+  в ветку `store-screens` (в корень ветки, папки `ru/iphone/*.png`, `en/ipad/*.png` и т.д.).
+  В `DayScreen.kt` и `MainViewController.kt` для снимков добавлены отладочные флаги
+  (`DATEBOOK_LANG`, `DATEBOOK_SEED`, `DATEBOOK_VIEW`, `DATEBOOK_DETAILS`, `DATEBOOK_OPEN_NEW`,
+  `DATEBOOK_SHOW`) и демо-наполнение календаря; на обычную работу не влияют.
+- `docs/appstore/make_store_images.py` — сборка готовых картинок с подписями из сырых снимков:
+  `python3 docs/appstore/make_store_images.py <raw_dir> <final_dir>`
+  (iPhone 1206×2622, iPad 2064×2752; тёмная тема для `09_day_dark`).
+- `docs/appstore/metadata.json` — тексты, ссылки и `bundleId`/`version` для API.
+- `.github/scripts/asc_store.py` + `.github/workflows/asc-store.yml` —
+  ручной workflow с `mode=all|metadata|screenshots|build`:
+  - `metadata` — тексты, категории, возрастной рейтинг, права, ссылки;
+  - `screenshots` — берёт ветку `store-screens`, распаковывает из неё папку `final`
+    и загружает `final/<locale>/<iphone|ipad>/*.png` в наборы `APP_IPHONE_61` и `APP_IPAD_PRO_3GEN_129`;
+  - `build` — привязывает последнюю `VALID`-сборку версии 1.0 к карточке;
+  - `all` — всё три шага.
+- `.github/scripts/asc_inspect.py` + `.github/workflows/asc-inspect.yml` — ручной отчёт
+  о состоянии карточки (приложение, версии, локализации, наборы скриншотов, review detail,
+  app info, попытки запросов по приватности/соглашениям/цене/доступности).
+- `site/privacy.html`, `site/support.html`, `site/en/privacy.html`, `site/en/support.html` —
+  страницы для ссылок карточки.
+- `.github/scripts/asc_distribute.py` + `asc-distribute.yml` — раздача сборок TestFlight
+  (использовалось для #60/#61; триггер `.github/asc-distribute-trigger.txt`).
+
+Секреты App Store Connect лежат в GitHub Actions репозитория:
+`ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` (старый ключ `GV45V52T4D` когда-нибудь отозвать).
+В коде и логах значения секретов не печатать.
+
+## Известные хвосты и грабли
+
+- Ветки `store-screens` на GitHub ещё нет: первый прогон `iOS store screenshots`
+  (run `52112940558`) был отменён. Сценарий съёмки на симуляторе надо проверить.
+- `ios-store-shots.yml` кладёт **сырые** снимки в корень `store-screens`, а `asc-store.yml`
+  ждёт в этой ветке папку `final/`. Автоматического шага, который запускает
+  `make_store_images.py` и коммитит `final/`, нет — нужно либо прогнать скрипт и положить
+  `final/` в ветку вручную, либо добавить шаг в workflow.
+- **Несоответствие локали:** `make_store_images.py` пишет папку `en`, а `asc_store.py`
+  ищет ключ локали `en-US` (`final/en-US/...`). Перед загрузкой скриншотов либо
+  переименовать `final/en` в `final/en-US`, либо поправить скрипт (не проверено).
+- Загрузка скриншотов (`mode=screenshots`) и привязка сборки (`mode=build`) ещё ни разу
+  не запускались на реальных данных — при первом запуске смотреть лог.
+- Отправки версии на проверку (submission) в `asc_store.py` нет — после заполнения
+  App Privacy, Review Information, скриншотов и привязки сборки отправлять через
+  App Store Connect или дописать API-шаг.
+- Прогон `Tests and screenshots` run `52114129676` на `29790f2` упал не из-за кода:
+  Maven Central отдавал `429` на `org.robolectric:android-all-instrumented:14-...`
+  (все 177 тестов упали на скачивании артефакта). Повторить прогон.
+- Прогон `ASC store` run `52113403944` упал с `409 STATE_ERROR.AGE_RATING_OVERRIDE_V1_AND_V2_NOT_ALLOWED`
+  (одновременно передавались `ageRatingOverride` и `ageRatingOverrideV2`); исправлено,
+  следующий прогон `52113750220` прошёл — возрастной рейтинг `ok`.
 
 ## Что нужно сделать руками в App Store Connect
 
-1. **GitHub Pages** (один раз): репозиторий → Settings → Pages → Build and deployment → Source: **GitHub Actions**. После этого перезапустить workflow `Pages (промо-страница)` (`gh workflow run pages.yml`) и проверить:
+1. **GitHub Pages** (один раз): репозиторий → Settings → Pages → Build and deployment →
+   Source: **GitHub Actions**. После этого перезапустить workflow `Pages (промо-страница)`
+   (`gh workflow run pages.yml`) и проверить:
    - `https://031168-sudo.github.io/Palm-calendar/privacy.html`
    - `https://031168-sudo.github.io/Palm-calendar/support.html`
    - `https://031168-sudo.github.io/Palm-calendar/en/privacy.html`
    - `https://031168-sudo.github.io/Palm-calendar/en/support.html`
-2. **Конфиденциальность приложения** (App Privacy): в карточке приложения указать **Data Not Collected** (данные не собираются). Приложение не использует сервер, аналитику, рекламу и сторонние SDK; календарь и контакты читаются на устройстве.
-3. **Бизнес**: проверить, что подписаны соглашения (Agreements, Tax, Banking) и указана цена (бесплатно). При необходимости заполнить статус торговца для ЕС (DSA trader).
-4. **Информация для проверки** (App Review Information): имя, фамилия, телефон и email контактного лица; демо-аккаунт не нужен.
-5. После этого привязать свежую сборку (`mode=build`), загрузить скриншоты (`mode=screenshots`) и отправить версию на проверку.
+2. **Конфиденциальность приложения** (App Privacy): в карточке приложения указать
+   **Data Not Collected** (данные не собираются). Приложение не использует сервер,
+   аналитику, рекламу и сторонние SDK; календарь и контакты читаются на устройстве.
+3. **Бизнес**: проверить, что подписаны соглашения (Agreements, Tax, Banking) и указана
+   цена (бесплатно). При необходимости заполнить статус торговца для ЕС (DSA trader).
+4. **Информация для проверки** (App Review Information): имя, фамилия, телефон и email
+   контактного лица; демо-аккаунт не нужен.
+5. Сделать и загрузить скриншоты в `store-screens/final/<locale>/...`, затем выполнить
+   `mode=screenshots` и `mode=build`, проверить карточку через `ASC inspect` и отправить
+   версию на проверку.
 
 ## Полезные команды
 
 ```bash
-gh workflow run asc-store.yml --ref main -f mode=metadata
-gh workflow run asc-store.yml --ref main -f mode=screenshots
-gh workflow run asc-store.yml --ref main -f mode=build
-gh workflow run ios-store-shots.yml --ref main
+export PATH="$HOME/.local/bin:$PATH"
+
+# отчёт о состоянии карточки (результат — в логе прогона)
+gh workflow run asc-inspect.yml -R 031168-sudo/Palm-calendar --ref main
+gh run list -R 031168-sudo/Palm-calendar --workflow asc-inspect.yml --limit 1
+gh run view <run-id> -R 031168-sudo/Palm-calendar --log
+
+# обновление карточки / скриншотов / сборки
+gh workflow run asc-store.yml -R 031168-sudo/Palm-calendar --ref main -f mode=metadata
+gh workflow run asc-store.yml -R 031168-sudo/Palm-calendar --ref main -f mode=screenshots
+gh workflow run asc-store.yml -R 031168-sudo/Palm-calendar --ref main -f mode=build
+gh workflow run ios-store-shots.yml -R 031168-sudo/Palm-calendar --ref main
+
+# список прогонов и ветка со снимками
+gh run list -R 031168-sudo/Palm-calendar --limit 10
+git fetch origin store-screens:refs/remotes/origin/store-screens
 ```
