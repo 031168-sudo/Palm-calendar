@@ -67,6 +67,17 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pillow 2>/dev/null || python3 -m pip install --quiet pillow
           python3 docs/appstore/make_store_images.py store_raw store_final
 
+      - name: Upload store images artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-shots-${{ github.run_number }}
+          path: |
+            store_raw
+            store_final
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Publish store screenshots
         if: always()
         run: |
@@ -75,7 +86,9 @@ jobs:
           cp -r store_final/* /tmp/pub/final/ 2>/dev/null || true
           git checkout --orphan store-screens
           git rm -rf . >/dev/null 2>&1 || true
-          cp -r /tmp/pub/final . 2>/dev/null || true
-          git add . 2>/dev/null || true
+          rm -rf final
+          cp -r /tmp/pub/final ./final 2>/dev/null || true
+          # коммитим только final: в рабочей папке остаются build-артефакты, их в ветку не берём
+          git add -f final 2>/dev/null || true
           git commit -m "Скриншоты для App Store, run ${{ github.run_number }}" || exit 0
           git push -f origin store-screens

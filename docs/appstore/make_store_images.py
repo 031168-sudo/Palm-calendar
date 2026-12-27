@@ -7,9 +7,10 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-FONT_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-FONT_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+FONT_SERIF = str(FONT_DIR / "DejaVuSerif-Bold.ttf")
+FONT_SANS = str(FONT_DIR / "DejaVuSans.ttf")
+FONT_SANS_BOLD = str(FONT_DIR / "DejaVuSans-Bold.ttf")
 
 CAPTIONS = {
     "ru": {
