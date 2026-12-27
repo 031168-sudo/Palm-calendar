@@ -1,0 +1,35 @@
+{
+  "bundleId": "ru.palmdate.app",
+  "version": "1.0",
+  "copyright": "2026 Alfanomy",
+  "urls": {
+    "ru": {
+      "privacy": "https://031168-sudo.github.io/Palm-calendar/privacy.html",
+      "support": "https://031168-sudo.github.io/Palm-calendar/support.html",
+      "marketing": "https://031168-sudo.github.io/Palm-calendar/"
+    },
+    "en-US": {
+      "privacy": "https://031168-sudo.github.io/Palm-calendar/en/privacy.html",
+      "support": "https://031168-sudo.github.io/Palm-calendar/en/support.html",
+      "marketing": "https://031168-sudo.github.io/Palm-calendar/en/"
+    }
+  },
+  "locales": {
+    "ru": {
+      "name": "DateBook Календарь",
+      "subtitle": "Календарь в духе Palm",
+      "promotionalText": "Звонки, встречи, выезды и задачи — с человеком, итогом и историей. Синхронизация с календарём телефона, виджет и темы.",
+      "keywords": "календарь,ежедневник,планировщик,задачи,встречи,звонки,контакты,crm,виджет,темы",
+      "description": "DateBook — календарь для Android и iPhone, в котором главное — люди.\n\nЗвонок Сергею, встреча с Ольгой, билеты в театр — всё в одном дне. DateBook помнит не просто события, а с кем, о чём и чем закончилось. Он вырос из Palm Date Book и Agendus: строгий день, но у каждого события есть тип, человек и итог.\n\nВозможности:\n• Шесть типов событий: звонок, встреча, задача, выезд, письмо и событие — у каждого свой значок и цвет.\n• Люди из телефонной книги: «Позвонить», «Маршрут», «Написать» в один тап.\n• Лёгкая CRM: итоги событий, история общения и статистика по людям.\n• Синхронизация с Google Календарём на Android и Календарём Apple на iPhone — события живут в системном календаре.\n• Выезды с адресом, маршрутом и документами: билеты, посадочные, брони.\n• Повторы как в Google: каждый день, по будням, по дням недели, «каждую вторую среду».\n• Пять видов календаря: День, Список, Неделя, Месяц, Год.\n• Поиск по названию, заметке, человеку, адресу и итогу.\n• Семь тем, тёмный режим и своя тема в любой цвет.\n• Виджет 4×4 с расписанием на главном экране и две колонки на планшете.\n• Без регистрации и серверов: данные остаются в календаре телефона и контактах.\n• Русский и English.\n\nБесплатные обновления.",
+      "whatsNew": "Первый выпуск DateBook: звонки, встречи, задачи и выезды в системном календаре; итоги, история и статистика; виджет 4×4; темы и тёмный режим."
+    },
+    "en-US": {
+      "name": "DateBook Calendar",
+      "subtitle": "Calendar in the Palm spirit",
+      "promotionalText": "Calls, meetings, trips and tasks — with the person, outcome and history. Syncs with your phone calendar; widget and themes.",
+      "keywords": "calendar,planner,schedule,tasks,meetings,calls,contacts,crm,widget,themes",
+      "description": "DateBook is a calendar for Android and iPhone that puts people first.\n\nA call to Sergey, a meeting with Olga, theatre tickets — all in one day. DateBook remembers not just events, but who, what and how it went. It grew out of Palm Date Book and Agendus: a crisp day view, but every event has a type, a person and an outcome.\n\nFeatures:\n• Six event types: call, meeting, task, trip, mail and event — each with its own icon and colour.\n• People from your phone book: Call, Route and Write one tap away.\n• Lightweight CRM: outcomes, contact history and stats per person.\n• Syncs with Google Calendar on Android and Apple Calendar on iPhone — events live in your system calendar.\n• Trips with address, route and documents: tickets, boarding passes, bookings.\n• Repeats like Google: every day, weekdays, days of the week, “second Wednesday”.\n• Five calendar views: Day, List, Week, Month, Year.\n• Search by title, note, person, address and outcome.\n• Seven themes, dark mode and your own custom colour.\n• 4×4 home screen widget and a two-column layout on tablets.\n• No sign-up and no servers: your data stays in the phone calendar and contacts.\n• Russian and English.\n\nFree updates.",
+      "whatsNew": "First DateBook release: calls, meetings, tasks and trips in your system calendar; outcomes, history and stats; 4×4 widget; themes and dark mode."
+    }
+  }
+}

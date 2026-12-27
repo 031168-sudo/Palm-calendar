@@ -1,0 +1,44 @@
+name: ASC store
+
+# Заполняет карточку App Store Connect: тексты/категории/рейтинг и скриншоты из ветки store-screens.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Что обновить: metadata, screenshots или all"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - metadata
+          - screenshots
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Take screenshots from store-screens
+        if: ${{ inputs.mode == 'all' || inputs.mode == 'screenshots' }}
+        run: |
+          git fetch --quiet origin store-screens:refs/remotes/origin/store-screens
+          mkdir -p shots_final
+          git archive origin/store-screens final | tar -x -C shots_final --strip-components=1
+          find shots_final -type f | sort
+
+      - name: Update App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          pip3 install --quiet pyjwt cryptography requests
+          if [ "$MODE" = "all" ] || [ "$MODE" = "metadata" ]; then
+            python3 .github/scripts/asc_store.py metadata
+          fi
+          if [ "$MODE" = "all" ] || [ "$MODE" = "screenshots" ]; then
+            python3 .github/scripts/asc_store.py screenshots shots_final
+          fi
