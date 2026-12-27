@@ -154,6 +154,59 @@ def compose_themes(dst, theme_dir):
     base.save(dst, "JPEG", quality=92, optimize=True)
 
 
+TABLET_SHOTS = [
+    ("6_details.png", "Планшет · «День»", "Событие и карточка\nрядом"),
+    ("2_agenda.png", "Планшет · «Список»", "Что впереди —\nодним взглядом"),
+    ("3_week.png", "Планшет · «Неделя»", "Вся неделя\nна сетке часов"),
+    ("4_month.png", "Планшет · «Месяц»", "Плотность дней\nвидна сразу"),
+    ("11_details_trip.png", "Планшет · «Выезд»", "Адрес, маршрут\nи документы"),
+    ("8_new.png", "Планшет · «Новое»", "Начните с типа"),
+    ("14_search.png", "Планшет · «Поиск»", "Найдёт по человеку\nи заметке"),
+    ("10_stats.png", "Планшет · «Статистика»", "Звонки и встречи\nпо людям"),
+]
+
+
+def compose_tablet(src, dst, eyebrow, headline):
+    """Горизонтальный скриншот для планшета: 1920×1080, подпись слева, экран справа."""
+    TW, TH = 1920, 1080
+    base = Image.new("RGB", (TW, TH), PAPER)
+    draw = ImageDraw.Draw(base)
+    eb_font = ImageFont.truetype(FONT_SANS_BOLD, 30)
+    draw.text((110, 300), eyebrow, font=eb_font, fill=EYEBROW)
+    head_font = fit_font(FONT_SERIF, headline, 520, 76)
+    draw.multiline_text((110, 360), headline, font=head_font, fill=INK, spacing=18)
+
+    shot = Image.open(src).convert("RGB")
+    sw = 1180
+    sh = round(shot.height * sw / shot.width)
+    max_h = TH - 220
+    if sh > max_h:
+        sh = max_h
+        sw = round(shot.width * sh / shot.height)
+    shot = shot.resize((sw, sh), Image.LANCZOS)
+    x = 650 + (TW - 650 - sw) // 2
+    top = (TH - sh) // 2
+    radius, border = 26, 5
+    shadow = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        (x - border, top - border + 14, x + sw + border, top + sh + border + 14),
+        radius=radius + border, fill=(22, 48, 94, 80))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(24))
+    base = Image.alpha_composite(base.convert("RGBA"), shadow)
+    frame = Image.new("RGBA", (sw + border * 2, sh + border * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(frame).rounded_rectangle(
+        (0, 0, frame.width - 1, frame.height - 1), radius=radius + border, fill=(255, 255, 255, 255))
+    mask = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=radius, fill=255)
+    shot_rgba = shot.convert("RGBA")
+    shot_rgba.putalpha(mask)
+    frame.alpha_composite(shot_rgba, (border, border))
+    base.alpha_composite(frame, (x - border, top - border))
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    base.convert("RGB").save(dst, "JPEG", quality=92, optimize=True)
+
+
 def main():
     src_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site/assets/img/phone"
     out_dir = ROOT / "docs/rustore/screenshots"
@@ -170,6 +223,29 @@ def main():
     themes_dst = out_dir / f"{len(SHOTS) + 1:02d}_themes.jpg"
     compose_themes(themes_dst, ROOT / "site/assets/img/themes")
     print("made", themes_dst.relative_to(ROOT))
+
+    # Скриншоты для планшета (1920×1080): исходники — снимки tablet_land из ветки screenshots
+    candidates = [
+        Path(sys.argv[2]) if len(sys.argv) > 2 else None,
+        Path("/tmp/opencode/datebook-shots/tablet_land"),
+        ROOT / "site/assets/img/tablet_land",
+    ]
+    tab_src = next((p for p in candidates if p and (p / "6_details.png").exists()), None)
+    if tab_src:
+        out_tab = ROOT / "docs/rustore/screenshots_tablet"
+        out_tab.mkdir(parents=True, exist_ok=True)
+        for old in out_tab.glob("*"):
+            if old.is_file():
+                old.unlink()
+        for i, (name, eyebrow, headline) in enumerate(TABLET_SHOTS, 1):
+            src = tab_src / name
+            if not src.exists():
+                continue
+            dst = out_tab / f"{i:02d}_{Path(name).stem}.jpg"
+            compose_tablet(src, dst, eyebrow, headline)
+            print("made", dst.relative_to(ROOT))
+    else:
+        print("пропущены скриншоты планшета: нет папки с tablet_land")
 
 
 if __name__ == "__main__":

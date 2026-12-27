@@ -28,6 +28,9 @@
 - **Скриншоты:** `docs/rustore/screenshots/01…10_*.jpg`, 1080×1920 (9:16),
   собираются `python3 docs/rustore/make_store_images.py` из `site/assets/img/phone`
   и `site/assets/img/themes` (`10_themes.jpg` — коллаж тем оформления).
+- **Скриншоты для планшета:** `docs/rustore/screenshots_tablet/01…08_*.jpg`,
+  1920×1080 (16:9), те же подписи; исходники — снимки `tablet_land` из
+  `/tmp/opencode/datebook-shots/tablet_land` (ветка `screenshots`).
 - **Видео:** `docs/rustore/DateBook-rustore-video.mp4` (1080×1920, 29 с, заставка →
   все 10 экранов → финал, плавные переходы), собирается
   `FFMPEG=/home/andrey/photo/bin/ffmpeg python3 docs/rustore/make_store_video.py`.
@@ -76,6 +79,7 @@
 - **Поддержка:** `https://031168-sudo.github.io/Palm-calendar/support.html`
 - **Иконка:** `docs/rustore/icon-512.png`
 - **Скриншоты телефона:** `docs/rustore/screenshots/01_*.jpg` … `10_themes.jpg` (10 шт.)
+- **Скриншоты планшета:** `docs/rustore/screenshots_tablet/01_*.jpg` … `08_*.jpg` (8 шт., 1920×1080)
 - **Видео:** `docs/rustore/DateBook-rustore-video.mp4` (загрузить в VK Видео и указать ссылку)
 
 ### Полное описание
