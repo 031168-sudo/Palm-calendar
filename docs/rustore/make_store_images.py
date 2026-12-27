@@ -98,6 +98,62 @@ def compose(src, dst, eyebrow, headline):
     base.convert("RGB").save(dst, "JPEG", quality=92, optimize=True)
 
 
+def compose_themes(dst, theme_dir):
+    """Коллаж «Темы оформления»: три телефона с разными темами + ряд цветных кружков."""
+    base = Image.new("RGB", (W, H), PAPER)
+    draw = ImageDraw.Draw(base)
+    eyebrow, headline = "Темы оформления", "Цвета на выбор"
+    eb_font = ImageFont.truetype(FONT_SANS_BOLD, 30)
+    draw.text(((W - eb_font.getlength(eyebrow)) / 2, 70), eyebrow, font=eb_font, fill=EYEBROW)
+    head_font = fit_font(FONT_SERIF, headline, W - 120, 74)
+    bbox = draw.multiline_textbbox((0, 0), headline, font=head_font, align="center", spacing=18)
+    draw.multiline_text(((W - (bbox[2] - bbox[0])) / 2 - bbox[0], 70 + 30 + 24 - bbox[1]),
+                        headline, font=head_font, fill=INK, align="center", spacing=18)
+
+    def phone(name, cx, top, width):
+        shot = Image.open(theme_dir / name).convert("RGB")
+        sh = round(shot.height * width / shot.width)
+        x = round(cx - width / 2)
+        radius, border = 34, 5
+        shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).rounded_rectangle(
+            (x - border, top - border + 14, x + width + border, top + sh + border + 14),
+            radius=radius + border, fill=(22, 48, 94, 80))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(22))
+        nonlocal base
+        base = Image.alpha_composite(base.convert("RGBA"), shadow)
+        frame = Image.new("RGBA", (width + border * 2, sh + border * 2), (0, 0, 0, 0))
+        ImageDraw.Draw(frame).rounded_rectangle(
+            (0, 0, frame.width - 1, frame.height - 1), radius=radius + border, fill=(255, 255, 255, 255))
+        mask = Image.new("L", (width, sh), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, width - 1, sh - 1), radius=radius, fill=255)
+        img = shot.resize((width, sh), Image.LANCZOS).convert("RGBA")
+        img.putalpha(mask)
+        frame.alpha_composite(img, (border, border))
+        base.alpha_composite(frame, (x - border, top - border))
+
+    phone("green_light.png", 235, 560, 360)
+    phone("burgundy_light.png", 845, 560, 360)
+    phone("pink_light.png", 540, 372, 540)
+
+    base = base.convert("RGB")
+    draw = ImageDraw.Draw(base)
+    swatches = ["#1E3A6E", "#2E7D5B", "#8E2948", "#3A3F4A", "#C8A96A", "#F1A7CC", "#1B1F2A", "#138A8A"]
+    r, gap = 34, 24
+    total = len(swatches) * (2 * r) + (len(swatches) - 1) * gap
+    x = (W - total) // 2 + r
+    y = 1595
+    for c in swatches:
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=c, outline=(255, 255, 255), width=4)
+        x += 2 * r + gap
+    cap = "6 тем, тёмный режим и свой цвет"
+    cap_font = ImageFont.truetype(FONT_SANS_BOLD, 32)
+    draw.text(((W - cap_font.getlength(cap)) / 2, y + r + 40), cap, font=cap_font, fill=INK)
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    base.save(dst, "JPEG", quality=92, optimize=True)
+
+
 def main():
     src_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "site/assets/img/phone"
     out_dir = ROOT / "docs/rustore/screenshots"
@@ -111,6 +167,9 @@ def main():
         dst = out_dir / f"{i:02d}_{Path(name).stem}.jpg"
         compose(src, dst, eyebrow, headline)
         print("made", dst.relative_to(ROOT))
+    themes_dst = out_dir / f"{len(SHOTS) + 1:02d}_themes.jpg"
+    compose_themes(themes_dst, ROOT / "site/assets/img/themes")
+    print("made", themes_dst.relative_to(ROOT))
 
 
 if __name__ == "__main__":

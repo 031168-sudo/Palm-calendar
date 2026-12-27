@@ -25,9 +25,13 @@
   манифеста. Обновления идут через RuStore.
 - **Иконка 512×512:** `docs/rustore/icon-512.png` (фон #1E3A6E без прозрачных
   краёв; рисуется `docs/icon-gen.py`, `render(..., 512)`).
-- **Скриншоты:** `docs/rustore/screenshots/01…09_*.jpg`, 1080×1920 (9:16),
-  собираются `python3 docs/rustore/make_store_images.py` из
-  `site/assets/img/phone`.
+- **Скриншоты:** `docs/rustore/screenshots/01…10_*.jpg`, 1080×1920 (9:16),
+  собираются `python3 docs/rustore/make_store_images.py` из `site/assets/img/phone`
+  и `site/assets/img/themes` (`10_themes.jpg` — коллаж тем оформления).
+- **Видео:** `docs/rustore/DateBook-rustore-video.mp4` (1080×1920, 29 с, заставка →
+  все 10 экранов → финал, плавные переходы), собирается
+  `FFMPEG=/home/andrey/photo/bin/ffmpeg python3 docs/rustore/make_store_video.py`.
+  В карточке RuStore видео добавляется ссылкой из VK Видео.
 - **Тексты и API:** `docs/rustore/metadata.json`, `tools/rustore_store.py`,
   `.github/workflows/rustore.yml` (режимы `inspect` / `prepare` / `submit`;
   API работает после того, как приложение один раз создано в Консоли).
@@ -71,7 +75,8 @@
   `https://031168-sudo.github.io/Palm-calendar/privacy.html`
 - **Поддержка:** `https://031168-sudo.github.io/Palm-calendar/support.html`
 - **Иконка:** `docs/rustore/icon-512.png`
-- **Скриншоты телефона:** `docs/rustore/screenshots/01_*.jpg` … `09_*.jpg` (9 шт.)
+- **Скриншоты телефона:** `docs/rustore/screenshots/01_*.jpg` … `10_themes.jpg` (10 шт.)
+- **Видео:** `docs/rustore/DateBook-rustore-video.mp4` (загрузить в VK Видео и указать ссылку)
 
 ### Полное описание
 
