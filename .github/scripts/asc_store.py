@@ -222,10 +222,14 @@ def upload_screenshots(shots_dir):
             for f in files:
                 content = f.read_bytes()
                 checksum = hashlib.md5(content).hexdigest()
-                r = requests.post(BASE + "/v1/appScreenshots", headers=H, data=json.dumps({"data": {
-                    "type": "appScreenshots",
-                    "attributes": {"fileSize": len(content), "fileName": f.name},
-                    "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}}}})
+                payload = {
+                    "data": {
+                        "type": "appScreenshots",
+                        "attributes": {"fileSize": len(content), "fileName": f.name},
+                        "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": sid}}},
+                    }
+                }
+                r = requests.post(BASE + "/v1/appScreenshots", headers=H, data=json.dumps(payload))
                 if r.status_code not in (200, 201):
                     print("shot create failed", f, r.status_code, r.text[:500]); continue
                 shot = r.json()["data"]
