@@ -65,7 +65,8 @@ fun SearchSheet(
     LaunchedEffect(Unit) { all = load() }
     var query by remember { mutableStateOf(initialQuery) }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(250); runCatching { focus.requestFocus() } }
+    // Для скриншотов магазина строка уже заполнена — фокус не просим, чтобы не открывалась клавиатура
+    LaunchedEffect(Unit) { if (initialQuery.isEmpty()) { delay(250); runCatching { focus.requestFocus() } } }
 
     PalmSheet(onDismissRequest = onDismiss, fixedHeight = true) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
