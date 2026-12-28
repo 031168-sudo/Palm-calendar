@@ -186,11 +186,14 @@ def main():
             label = f"x{i}" if i < len(clips) - 1 else "vout"
             parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={FADE}:offset={offset:.2f}[{label}]")
             last = label
+        # Требования Apple к App Preview: H.264 High Profile Level 4.0, ~10–12 Мбит/с,
+        # звук — стерео AAC 256 кбит/с 44.1 кГц (моно-дорожка не проходит проверку ASSET_FAILED).
         cmd += [
             "-filter_complex", ";".join(parts),
             "-map", "[vout]", "-map", f"{len(clips)}:a",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
+            "-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.0",
+            "-b:v", "10M", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "256k", "-ac", "2", "-ar", "44100",
             "-movflags", "+faststart", "-t", f"{total:.2f}", str(out),
         ]
         out.parent.mkdir(parents=True, exist_ok=True)
