@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Что обновить: metadata, screenshots, build, review или all"
+        description: "Что обновить: metadata, screenshots, build, review, previews, submit или all"
         required: true
         default: all
         type: choice
@@ -15,6 +15,8 @@ on:
           - screenshots
           - build
           - review
+          - previews
+          - submit
 
 jobs:
   store:
@@ -53,4 +55,10 @@ jobs:
           fi
           if [ "$MODE" = "review" ]; then
             python3 .github/scripts/asc_store.py review
+          fi
+          if [ "$MODE" = "previews" ]; then
+            python3 .github/scripts/asc_store.py previews
+          fi
+          if [ "$MODE" = "submit" ]; then
+            python3 .github/scripts/asc_store.py submit
           fi

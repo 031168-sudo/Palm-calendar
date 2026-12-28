@@ -310,6 +310,130 @@ def update_review():
         print("review detail create:", "ok" if res else "fail")
 
 
+def upload_previews():
+    """Загружает App Previews (видео) для iPhone 6.3" из docs/appstore/DateBook-appstore-preview-*.mp4."""
+    aid = app_id()
+    vid = find_version(aid)["id"]
+    r = requests.get(BASE + f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations",
+                     headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 50})
+    vloc = {x["attributes"]["locale"]: x for x in r.json().get("data", [])}
+    files = {
+        "ru": ROOT / "docs/appstore/DateBook-appstore-preview-ru.mp4",
+        "en-US": ROOT / "docs/appstore/DateBook-appstore-preview-en-US.mp4",
+    }
+    for loc, path in files.items():
+        if loc not in vloc:
+            print("no localization", loc)
+            continue
+        if not path.exists():
+            print("no video file", path)
+            continue
+        lid = vloc[loc]["id"]
+        rr = requests.get(BASE + f"/v1/appStoreVersionLocalizations/{lid}/appPreviewSets",
+                          headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 50})
+        sets = rr.json().get("data", [])
+        existing = next((s for s in sets if s["attributes"].get("previewType") == "IPHONE_61"), None)
+        if existing:
+            sid = existing["id"]
+            # если в наборе уже есть видео — удаляем, чтобы не плодить дубли
+            rp = requests.get(BASE + f"/v1/appPreviewSets/{sid}/appPreviews",
+                              headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 20})
+            for p in rp.json().get("data", []):
+                api("DELETE", f"/v1/appPreviews/{p['id']}", ok=(200, 204))
+            print("preview set reuse", loc, sid)
+        else:
+            res = api("POST", "/v1/appPreviewSets", {"data": {
+                "type": "appPreviewSets",
+                "attributes": {"previewType": "IPHONE_61"},
+                "relationships": {"appStoreVersionLocalization": {
+                    "data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})
+            if not res:
+                print("preview set create failed", loc)
+                continue
+            sid = res["data"]["id"]
+            print("preview set", loc, sid)
+        content = path.read_bytes()
+        checksum = hashlib.md5(content).hexdigest()
+        payload = {"data": {
+            "type": "appPreviews",
+            "attributes": {"fileName": path.name, "fileSize": len(content)},
+            "relationships": {"appPreviewSet": {"data": {"type": "appPreviewSets", "id": sid}}},
+        }}
+        r = requests.post(BASE + "/v1/appPreviews", headers=H, data=json.dumps(payload))
+        if r.status_code not in (200, 201):
+            print("preview create failed", loc, r.status_code, r.text[:500])
+            continue
+        preview = r.json()["data"]
+        pid = preview["id"]
+        ok = True
+        for op in preview["attributes"].get("uploadOperations", []):
+            hh = {x["name"]: x["value"] for x in op["requestHeaders"]}
+            ok = ok and upload_file(op["url"], content[op["offset"]:op["offset"] + op["length"]], hh)
+        if not ok:
+            print("preview upload failed", loc)
+            continue
+        rr = requests.patch(BASE + f"/v1/appPreviews/{pid}", headers=H, data=json.dumps({"data": {
+            "type": "appPreviews", "id": pid,
+            "attributes": {"uploaded": True, "sourceFileChecksum": checksum}}}))
+        if rr.status_code >= 300:
+            print("preview commit failed", loc, rr.status_code, rr.text[:500])
+        else:
+            print("uploaded preview", loc, path.name, len(content), pid)
+
+
+def submit_version():
+    """Отправляет версию 1.0 на проверку через Review Submissions API."""
+    aid = app_id()
+    vid = find_version(aid)["id"]
+    # существующие незавершённые отправки
+    r = requests.get(BASE + f"/v1/apps/{aid}/reviewSubmissions",
+                     headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 20})
+    existing = r.json().get("data", [])
+    sub = next((s for s in existing if s["attributes"].get("state") in
+                ("READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES")), None)
+    if sub is None:
+        res = api("POST", "/v1/reviewSubmissions", {"data": {
+            "type": "reviewSubmissions",
+            "attributes": {"platform": "IOS"},
+            "relationships": {"app": {"data": {"type": "apps", "id": aid}}},
+        }})
+        if not res:
+            raise SystemExit("Не удалось создать review submission")
+        sub = res["data"]
+        print("created submission", sub["id"], sub["attributes"].get("state"))
+    else:
+        print("existing submission", sub["id"], sub["attributes"].get("state"))
+    sub_id = sub["id"]
+    # добавить версию, если её ещё нет в отправке
+    ri = requests.get(BASE + f"/v1/reviewSubmissions/{sub_id}/items",
+                      headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 50})
+    has_version = any(
+        (it.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id") == vid
+        for it in ri.json().get("data", [])
+    )
+    if not has_version:
+        res = api("POST", "/v1/reviewSubmissionItems", {"data": {
+            "type": "reviewSubmissionItems",
+            "relationships": {
+                "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+                "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}},
+            },
+        }})
+        if not res:
+            raise SystemExit("Не удалось добавить версию в отправку")
+        print("added version to submission")
+    if sub["attributes"].get("state") != "WAITING_FOR_REVIEW":
+        res = api("PATCH", f"/v1/reviewSubmissions/{sub_id}", {"data": {
+            "type": "reviewSubmissions", "id": sub_id,
+            "attributes": {"submitted": True},
+        }})
+        if not res:
+            raise SystemExit("Не удалось отправить на проверку")
+    print("SUBMITTED", sub_id)
+    rr = requests.get(BASE + f"/v1/appStoreVersions/{vid}", headers={"Authorization": "Bearer " + TOKEN})
+    print("VERSION:", rr.json().get("data", {}).get("attributes", {}).get("appStoreState"))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "metadata"
     if cmd == "metadata":
@@ -320,5 +444,9 @@ if __name__ == "__main__":
         attach_build()
     elif cmd == "review":
         update_review()
+    elif cmd == "previews":
+        upload_previews()
+    elif cmd == "submit":
+        submit_version()
     else:
         raise SystemExit("unknown command " + cmd)
