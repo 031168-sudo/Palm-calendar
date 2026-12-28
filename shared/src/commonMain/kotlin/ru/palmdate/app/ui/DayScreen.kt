@@ -111,6 +111,7 @@ object DebugFlags {
     var showStats: Boolean = false
     var showSearch: Boolean = false
     var showSettings: Boolean = false
+    var searchQuery: String = ""
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -340,6 +341,7 @@ fun DayScreen(model: DayModel, settings: SettingsPlatform) {
             load = model::searchPool,
             onEvent = { if (wide) showSearch = false; details = it },
             onDismiss = { showSearch = false },
+            initialQuery = DebugFlags.searchQuery,
         )
     }
 

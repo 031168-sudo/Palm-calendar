@@ -15,7 +15,9 @@ import ru.palmdate.app.time.now
 import ru.palmdate.app.time.plusDays
 import ru.palmdate.app.time.plusMinutes
 import ru.palmdate.app.data.AppSettings
+import ru.palmdate.app.data.ColorTheme
 import ru.palmdate.app.data.CurrentSettings
+import ru.palmdate.app.data.ThemeMode
 import ru.palmdate.app.model.L10n
 import ru.palmdate.app.ui.DayScreen
 import ru.palmdate.app.ui.IosPlatform
@@ -32,11 +34,22 @@ fun MainViewController(): UIViewController {
     val env = platform.Foundation.NSProcessInfo.processInfo.environment
     (env["DATEBOOK_LANG"] as? String)?.let { IosLang.setMode(it.uppercase()) }
     L10n.provider = IosStrings
-    if (!settingsLoaded) { settings = IosStore.loadSettings(); settingsLoaded = true }
+    if (!settingsLoaded) {
+        var loaded = IosStore.loadSettings()
+        // Только для скриншотов магазина: временно показать выбранную тему, не сохраняя её
+        (env["DATEBOOK_THEME"] as? String)?.let { n ->
+            runCatching { ColorTheme.valueOf(n.uppercase()) }.getOrNull()?.let { loaded = loaded.copy(colorTheme = it) }
+        }
+        (env["DATEBOOK_MODE"] as? String)?.let { n ->
+            runCatching { ThemeMode.valueOf(n.uppercase()) }.getOrNull()?.let { loaded = loaded.copy(themeMode = it) }
+        }
+        settings = loaded; settingsLoaded = true
+    }
     CurrentSettings.provider = { settings }
     CurrentSettings.updater = { block -> settings = block(settings); IosStore.saveSettings(settings) }
     (env["DATEBOOK_OPEN_NEW"] as? String)?.toIntOrNull()?.let { ru.palmdate.app.ui.DebugFlags.openNew = it }
     (env["DATEBOOK_DETAILS"] as? String)?.let { ru.palmdate.app.ui.DebugFlags.openDetailsType = it }
+    (env["DATEBOOK_SEARCH"] as? String)?.let { ru.palmdate.app.ui.DebugFlags.searchQuery = it }
     when (env["DATEBOOK_SHOW"] as? String) {
         "stats" -> ru.palmdate.app.ui.DebugFlags.showStats = true
         "search" -> ru.palmdate.app.ui.DebugFlags.showSearch = true

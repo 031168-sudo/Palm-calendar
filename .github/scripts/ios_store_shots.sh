@@ -72,10 +72,16 @@ capture_device() {
   shot 05_details 0 6 SIMCTL_CHILD_DATEBOOK_DETAILS=MEETING
   shot 06_new 0 6 SIMCTL_CHILD_DATEBOOK_OPEN_NEW=1
   shot 07_stats 0 6 SIMCTL_CHILD_DATEBOOK_SHOW=stats
-  shot 08_search 0 6 SIMCTL_CHILD_DATEBOOK_SHOW=search
+  local search_word="Сергей"
+  [ "$lang" = "en" ] && search_word="Sergey"
+  shot 08_search 0 6 SIMCTL_CHILD_DATEBOOK_SHOW=search SIMCTL_CHILD_DATEBOOK_SEARCH="$search_word"
   xcrun simctl ui "$udid" appearance dark || true
   shot 09_day_dark 0 6
   xcrun simctl ui "$udid" appearance light || true
+  # Кадры для коллажа «Темы оформления» (10-й скриншот)
+  shot theme_green 0 5 SIMCTL_CHILD_DATEBOOK_VIEW=DAY SIMCTL_CHILD_DATEBOOK_THEME=GREEN SIMCTL_CHILD_DATEBOOK_MODE=LIGHT
+  shot theme_pink 0 5 SIMCTL_CHILD_DATEBOOK_VIEW=DAY SIMCTL_CHILD_DATEBOOK_THEME=PINK SIMCTL_CHILD_DATEBOOK_MODE=LIGHT
+  shot theme_burgundy 0 5 SIMCTL_CHILD_DATEBOOK_VIEW=DAY SIMCTL_CHILD_DATEBOOK_THEME=BURGUNDY SIMCTL_CHILD_DATEBOOK_MODE=LIGHT
 
   xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
   xcrun simctl delete "$udid" >/dev/null 2>&1 || true
