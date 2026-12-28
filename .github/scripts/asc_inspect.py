@@ -71,6 +71,16 @@ for v in versions.get("data", []):
             {"include": "appScreenshots", "limit": 50},
         )
         dump(f"SCREENSHOT SETS {loc['attributes'].get('locale')}", sets)
+        code, psets = get(
+            f"/v1/appStoreVersionLocalizations/{lid}/appPreviewSets",
+            {"include": "appPreviews", "limit": 50},
+        )
+        # печатаем только состояние/ошибки превью, без длинных uploadOperations
+        for inc in psets.get("included", []):
+            if inc.get("type") == "appPreviews":
+                a = inc.get("attributes", {})
+                print("PREVIEW", loc["attributes"].get("locale"), inc.get("id"),
+                      a.get("videoDeliveryState"), a.get("fileName"), a.get("previewFrameTimeCode"))
     code, rev = get(f"/v1/appStoreVersions/{vid}/appStoreReviewDetail")
     dump(f"REVIEW DETAIL {v['attributes'].get('versionString')}", rev)
 
