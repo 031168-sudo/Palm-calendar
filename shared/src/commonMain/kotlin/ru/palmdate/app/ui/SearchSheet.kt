@@ -2,6 +2,7 @@ package ru.palmdate.app.ui
 
 import ru.palmdate.app.str
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -75,17 +78,33 @@ fun SearchSheet(
                 SheetCloseButton(onDismiss)
             }
             Spacer(Modifier.height(6.dp))
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text(str("search_hint")) },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Palm.navy) },
-                trailingIcon = if (query.isEmpty()) null else ({
-                    IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, str("search_clear"), tint = Palm.inkSoft) }
-                }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            )
+            if (initialQuery.isNotEmpty()) {
+                // Скриншоты для магазина: поле уже заполнено, показываем его без ввода —
+                // так на iOS не всплывает клавиатура с подсказкой QuickPath.
+                Row(
+                    Modifier.fillMaxWidth().height(56.dp)
+                        .border(2.dp, Palm.navy, RoundedCornerShape(6.dp))
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Search, null, tint = Palm.navy, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(query, style = Palm.body, color = Palm.ink, modifier = Modifier.weight(1f))
+                    Icon(Icons.Filled.Close, str("search_clear"), tint = Palm.inkSoft, modifier = Modifier.size(22.dp))
+                }
+            } else {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(str("search_hint")) },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = Palm.navy) },
+                    trailingIcon = if (query.isEmpty()) null else ({
+                        IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Close, str("search_clear"), tint = Palm.inkSoft) }
+                    }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().height(2.dp).background(Palm.navy))
         }
