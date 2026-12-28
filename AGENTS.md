@@ -308,6 +308,11 @@
 
 - 27.12 (App Store, подготовка к публикации): добавлены workflow `asc-inspect.yml` и `asc-store.yml`, скрипты `.github/scripts/asc_inspect.py`, `asc_store.py`, `ios_store_shots.sh`, `docs/appstore/metadata.json`, `docs/appstore/make_store_images.py`, страницы `site/privacy.html`, `site/support.html`, `site/en/{privacy,support}.html`; iPhone-версия поднята до 1.0 (`iosApp/project.yml`), сборка TestFlight #61 версии 1.0 собрана и роздана. В App Store Connect (app id `6823162694`) заполнены тексты `ru`/`en-US`, категории, возрастной рейтинг, копирайт `2026 Alfanomy`, права и ссылки; скриншоты не загружены, сборка к карточке не привязана, App Privacy и App Review Information не заполнены, GitHub Pages не включён. Подробности и чек-лист — `docs/appstore/README.md`. Прогон `Tests and screenshots` run `52114129676` упал из-за 429 Maven Central на Robolectric (не код) — повторить. Андрей попросил оставить коммиты и карточку как есть; информация сохранена здесь и в `docs/appstore/README.md` для будущих сессий.
 
+- 28.12 (App Store, отправлено на проверку): форма App Compliance заполнена (AI content = No, Security
+  Assessment = No); App Previews загружены через `asc-store.yml mode=previews` (H.264 High L4.0 + стерео AAC
+  256k, моно-звук Apple отклоняла с `ASSET_FAILED`); версия 1.0 отправлена через `mode=submit` (Review
+  Submissions API), статус `WAITING_FOR_REVIEW`; сборка 62, 40 скриншотов, 2 видео. Ждём проверку Apple.
+
 - 28.12 (App Store, продолжение): скриншоты 10 шт. на устройство (ru/en-US, iPhone 6.3"/iPad 13") загружены
   в App Store Connect; 8-й слайд поиска с реальными результатами («Сергей»/«Sergey»; на скриншоте поле
   рисуется нередактируемым, иначе iOS открывает клавиатуру с подсказкой QuickPath), 10-й — коллаж тем

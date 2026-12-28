@@ -30,9 +30,15 @@
   Собирается `docs/appstore/make_preview_video.py <final/ru/iphone> <ru|en> <out.mp4>` из `final`
   ветки `store-screens` (или артефакта `store-shots-N`). В App Store Connect ещё не загружалось —
   добавляется вручную в App Previews (или дописать загрузку через API).
-- Осталось: посмотреть скриншоты/видео, при желании загрузить видео в App Store Connect, проверить
-  заполнение App Review / цены и отправить версию 1.0 на проверку (API отправки пока нет — руками
-  или дописать `reviewSubmissions`).
+- 28.12: App Previews (видео ru/en-US, 886×1920, 29,2 с) загружены через API (`mode=previews`); первый
+  вариант с моно-звуком Apple отклонила (`ASSET_FAILED`), перекодировано в H.264 High Profile Level 4.0 +
+  стерео AAC 256 кбит/с 44.1 кГц — стало `COMPLETE`.
+- Заполнена форма **App Compliance** (руками): AI Generated or Synthetic Content = No, Security Assessment
+  = No (без неё отправка блокировалась `STATE_ERROR.PPM.compliance.form.SECURITYASF395E...`).
+- Версия **1.0 отправлена на проверку** 28.12.2026 через API (`mode=submit`, Review Submissions API):
+  статус `WAITING_FOR_REVIEW` (submission id `a6e2932c-6ed6-4325-9c62-c57a00dcc82f`), сборка 62,
+  40 скриншотов, 2 видео, App Privacy, Review Information. После одобрения выйдет автоматически
+  (`AFTER_APPROVAL`).
 
 ## Карточка в App Store Connect
 
