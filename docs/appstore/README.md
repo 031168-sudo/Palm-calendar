@@ -7,10 +7,14 @@
 ## Обновление 28.12.2026
 
 - Скриншоты App Store загружены в App Store Connect: `ru` и `en-US`, iPhone `APP_IPHONE_61`
-  (1206×2622, 9 шт.) и iPad `APP_IPAD_PRO_3GEN_129` (2064×2752, 9 шт.) — из ветки `store-screens`
+  (1206×2622, 10 шт.) и iPad `APP_IPAD_PRO_3GEN_129` (2064×2752, 10 шт.) — из ветки `store-screens`
   (`final/...`), workflow `iOS store screenshots` теперь сам собирает картинки
   (`docs/appstore/make_store_images.py`) и коммитит только `final/`. Шрифты — в `docs/appstore/fonts/`
   (на macOS нет системных DejaVu). Сырые снимки и `final` также в артефакте прогона.
+  В наборе 10 экранов: 8-й поиск заполнен реальным запросом «Сергей»/«Sergey» (поле поиска на скриншоте
+  рисуется нередактируемым, чтобы iOS не открывал клавиатуру с подсказкой), 10-й — коллаж тем
+  оформления (`10_themes.png`, кадры `theme_green/pink/burgundy` снимаются скриптом `ios_store_shots.sh`
+  через `DATEBOOK_THEME`/`DATEBOOK_MODE`).
 - К версии 1.0 привязана сборка **1.0 (62)** (в ней кнопка «Политика конфиденциальности» в настройках;
   сборка 62 в TestFlight).
 - App Privacy: пользователь заполнил вручную — **Data Not Collected**.
@@ -20,9 +24,12 @@
 - Поле «Что нового» (`whatsNew`) для первой версии Apple через API менять не даёт
   (`STATE_ERROR: Attribute 'whatsNew' cannot be edited at this time`) — убрано из `update_metadata`,
   в `metadata.json` текст остаётся для App Store Connect/ручного заполнения.
-- Видео App Preview (886×1920, 24 fps, ~25 с, H.264, без звука) — `docs/appstore/DateBook-appstore-preview-ru.mp4`
-  и `DateBook-appstore-preview-en-US.mp4`, собирается `docs/appstore/make_preview_video.py` из сырых
-  снимков iPhone (артефакт `store-shots-N`). В App Store Connect ещё не загружалось.
+- Видео App Preview (886×1920, 24 fps, 29,2 с, H.264 + AAC) — `docs/appstore/DateBook-appstore-preview-ru.mp4`
+  и `DateBook-appstore-preview-en-US.mp4`: заставка DateBook → все 10 оформленных слайдов App Store с
+  подписями и рамками → финальная заставка, плавные переходы и своя синтезированная музыка (без чужих прав).
+  Собирается `docs/appstore/make_preview_video.py <final/ru/iphone> <ru|en> <out.mp4>` из `final`
+  ветки `store-screens` (или артефакта `store-shots-N`). В App Store Connect ещё не загружалось —
+  добавляется вручную в App Previews (или дописать загрузку через API).
 - Осталось: посмотреть скриншоты/видео, при желании загрузить видео в App Store Connect, проверить
   заполнение App Review / цены и отправить версию 1.0 на проверку (API отправки пока нет — руками
   или дописать `reviewSubmissions`).

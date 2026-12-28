@@ -308,6 +308,17 @@
 
 - 27.12 (App Store, подготовка к публикации): добавлены workflow `asc-inspect.yml` и `asc-store.yml`, скрипты `.github/scripts/asc_inspect.py`, `asc_store.py`, `ios_store_shots.sh`, `docs/appstore/metadata.json`, `docs/appstore/make_store_images.py`, страницы `site/privacy.html`, `site/support.html`, `site/en/{privacy,support}.html`; iPhone-версия поднята до 1.0 (`iosApp/project.yml`), сборка TestFlight #61 версии 1.0 собрана и роздана. В App Store Connect (app id `6823162694`) заполнены тексты `ru`/`en-US`, категории, возрастной рейтинг, копирайт `2026 Alfanomy`, права и ссылки; скриншоты не загружены, сборка к карточке не привязана, App Privacy и App Review Information не заполнены, GitHub Pages не включён. Подробности и чек-лист — `docs/appstore/README.md`. Прогон `Tests and screenshots` run `52114129676` упал из-за 429 Maven Central на Robolectric (не код) — повторить. Андрей попросил оставить коммиты и карточку как есть; информация сохранена здесь и в `docs/appstore/README.md` для будущих сессий.
 
+- 28.12 (App Store, продолжение): скриншоты 10 шт. на устройство (ru/en-US, iPhone 6.3"/iPad 13") загружены
+  в App Store Connect; 8-й слайд поиска с реальными результатами («Сергей»/«Sergey»; на скриншоте поле
+  рисуется нередактируемым, иначе iOS открывает клавиатуру с подсказкой QuickPath), 10-й — коллаж тем
+  оформления (`theme_green/pink/burgundy` через env `DATEBOOK_THEME`/`DATEBOOK_MODE`). К версии 1.0 привязана
+  сборка 1.0 (62) из TestFlight. App Review Information заполнено через API (`asc-store.yml mode=review`,
+  контакты в secrets `ASC_REVIEW_*`), App Privacy (Data Not Collected) и цена/доступность — руками.
+  «Что нового» первой версии Apple через API менять не даёт. Видео App Preview ru/en-US (886×1920, 29,2 с,
+  H.264+AAC) — `docs/appstore/DateBook-appstore-preview-*.mp4`, скрипт `docs/appstore/make_preview_video.py`
+  (заставка/финал, 10 слайдов, переходы, своя синтезированная музыка); в App Store Connect не загружено.
+  На проверку версия НЕ отправлена — ждём «ок» Андрея.
+
 - 27.12 (RuStore, продолжение): сайт приложения — `https://alfanomy.ru/datebook/`; в настройках «О приложении»
   у Android и iPhone добавлена кнопка «Политика конфиденциальности» (ссылка `PRIVACY_POLICY_URL` в
   `SettingsPlatform.kt`, страница на GitHub Pages) — RuStore требует политику и в карточке, и внутри приложения.
