@@ -438,6 +438,33 @@ def submit_version():
     print("VERSION:", rr.json().get("data", {}).get("attributes", {}).get("appStoreState"))
 
 
+def beta_review():
+    """Отправляет последнюю VALID-сборку версии на внешнюю бета-проверку TestFlight."""
+    aid = app_id()
+    r = requests.get(BASE + "/v1/builds", headers={"Authorization": "Bearer " + TOKEN}, params={
+        "filter[app]": aid, "filter[preReleaseVersion.version]": META["version"],
+        "limit": 30, "sort": "-uploadedDate"})
+    builds = r.json().get("data", [])
+    valid = [b for b in builds if b["attributes"].get("processingState") == "VALID"]
+    if not valid:
+        raise SystemExit("Нет VALID-сборки версии " + META["version"])
+    valid.sort(key=lambda b: int(b["attributes"].get("version") or 0), reverse=True)
+    b = valid[0]
+    bid = b["id"]
+    bnum = b["attributes"].get("version")
+    print("latest build", bnum, bid)
+    r = requests.get(BASE + f"/v1/builds/{bid}/buildBetaDetail",
+                     headers={"Authorization": "Bearer " + TOKEN})
+    detail = r.json().get("data") or {}
+    print("before:", detail.get("attributes", {}).get("externalBuildState"))
+    res = api("POST", "/v1/betaAppReviewSubmissions", {"data": {
+        "type": "betaAppReviewSubmissions",
+        "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+    }}, quiet=False)
+    if res:
+        print("BETA_REVIEW:", res["data"]["attributes"].get("betaReviewState"), "build", bnum)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "metadata"
     if cmd == "metadata":
@@ -452,5 +479,7 @@ if __name__ == "__main__":
         upload_previews()
     elif cmd == "submit":
         submit_version()
+    elif cmd == "beta_review":
+        beta_review()
     else:
         raise SystemExit("unknown command " + cmd)
