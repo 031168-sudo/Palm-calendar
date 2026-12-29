@@ -280,12 +280,16 @@ def update_review():
     email = os.environ.get("ASC_REVIEW_EMAIL", "").strip()
     if not (first and last and phone and email):
         raise SystemExit("Нужны секреты ASC_REVIEW_FIRST, ASC_REVIEW_LAST, ASC_REVIEW_PHONE, ASC_REVIEW_EMAIL")
-    notes = (
-        "DateBook is an offline calendar and lightweight CRM. No account, no server, "
-        "no analytics or third-party SDKs; events and contacts stay on the device. "
-        "On first launch please allow access to the calendar and contacts. "
-        "No demo account is required. Russian and English are supported."
-    )
+    notes_file = ROOT / "docs/appstore/review_notes.txt"
+    if notes_file.exists():
+        notes = notes_file.read_text(encoding="utf-8").strip()
+    else:
+        notes = (
+            "DateBook is an offline calendar and lightweight CRM. No account, no server, "
+            "no analytics or third-party SDKs; events and contacts stay on the device. "
+            "On first launch please allow access to the calendar and contacts. "
+            "No demo account is required. Russian and English are supported."
+        )
     attrs = {
         "contactFirstName": first,
         "contactLastName": last,

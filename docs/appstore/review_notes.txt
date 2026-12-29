@@ -1,0 +1,20 @@
+1. Screen recording:
+A screen recording made on a physical iPhone running the latest iOS (attached to the reply in App Review / Resolution Center) begins with launching DateBook and shows the typical user flow: Day view, switching between Day/List/Week/Month/Year, opening an event card (outcome, history, repeat, reminders), creating a new event, searching, Statistics, Settings, and the Privacy Policy link in Settings > About. DateBook has no account registration or login, no user-generated content, and no paid content or In-App Purchases, so those flows are not applicable.
+
+2. Purpose and target audience:
+DateBook is a personal calendar and lightweight CRM for people who want to manage calls, meetings, tasks, trips and emails together with the people involved and the outcome. It solves the problem of remembering not only when an event happens, but with whom, what was discussed and how it ended. Target audience: adults and professionals who use a phone calendar and phone contacts and want a fast, offline, no-sign-up organizer in the spirit of Palm Date Book and Agendus.
+
+3. Instructions for setting up and accessing the main features:
+No account, login or sample files are needed. On first launch allow access to Calendar and Contacts (used only on the device to show the system calendar and link events to people). Main features: bottom tabs Day, List, Week, Month, Year; "New" creates a call, meeting, task, trip, mail or event; tapping an event opens its card (outcome, history, repeat, reminders, documents); the search icon finds events by title, note, person, address and outcome; the statistics icon shows calls and meetings per person; the settings gear opens themes, language (Russian/English), backup, and Settings > About > Privacy Policy. Any calendar and contacts already on the device work.
+
+4. External services, tools, platforms and data providers:
+None. DateBook has no server, no analytics, no advertising or third-party SDKs, and does not use AI services. It reads and writes the device's system calendar (EventKit on iOS) and reads the device's contacts. Phone calls, email and maps are opened in the corresponding system or third-party apps only when the user taps a button. DateBook itself does not transmit any data.
+
+5. Regional differences:
+No regional differences. All features work the same in all regions. The app is localized in Russian and English.
+
+6. Regulated industry or protected third-party material:
+Not applicable. DateBook is a general-purpose calendar and does not provide regulated services or include protected third-party material.
+
+7. In-App Purchases:
+Not applicable. DateBook is free and has no In-App Purchases or subscriptions.
