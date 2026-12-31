@@ -1,0 +1,40 @@
+name: ASC sales
+
+# Статистика App Store (Sales & Trends) по DateBook.
+# Запуск: Actions -> ASC sales -> Run workflow (режим all или probe).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Режим: all — за всё время, probe — проверить вчерашний отчёт"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - probe
+
+jobs:
+  sales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch App Store sales reports
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_VENDOR_NUMBER: ${{ secrets.ASC_VENDOR_NUMBER || '86640094' }}
+          MODE: ${{ inputs.mode }}
+          BUNDLE_ID: ru.palmdate.app
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || pip3 install --quiet pyjwt cryptography requests
+          python3 .github/scripts/asc_sales.py "$MODE"
+      - name: Upload sales report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asc-sales-report
+          path: .artifacts/asc-sales/
+          if-no-files-found: ignore
+          retention-days: 14
