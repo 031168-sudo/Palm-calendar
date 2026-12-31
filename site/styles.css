@@ -270,17 +270,6 @@ button { font-family: inherit; }
 
 .btn-light:hover { background: #F4F1E8; transform: translateY(-1px); }
 
-.btn-soon { cursor: default; pointer-events: none; }
-
-.btn-soon-light {
-  background: rgba(255, 255, 255, .14);
-  color: #fff;
-  border-color: rgba(255, 255, 255, .24);
-  box-shadow: none;
-  cursor: default;
-  pointer-events: none;
-}
-
 .btn-small { padding: 8px 14px; border-radius: 11px; font-size: 0.88rem; }
 .btn-lg { padding: 15px 22px; font-size: 1.02rem; border-radius: 16px; }
 .btn-block { width: 100%; }
