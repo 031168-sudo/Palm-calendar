@@ -165,3 +165,15 @@ gh workflow run ios-store-shots.yml -R 031168-sudo/Palm-calendar --ref main
 gh run list -R 031168-sudo/Palm-calendar --limit 10
 git fetch origin store-screens:refs/remotes/origin/store-screens
 ```
+
+## Ссылки на сайт: перенос с GitHub Pages на alfanomy.ru/datebook (31.12.2026)
+
+- В `docs/appstore/metadata.json` адреса политики, поддержки и сайта заменены на
+  `https://alfanomy.ru/datebook/` (RU) и `https://alfanomy.ru/datebook/en/` (EN);
+  страницы на хостинге открываются (200).
+- В `asc_store.py` добавлен режим `urls` (только ссылки), в `asc-store.yml` — вариант `urls`.
+- Для уже опубликованной версии 1.0 Apple менять эти поля через API не даёт:
+  `privacyPolicyUrl cannot be modified in the current state`,
+  `marketingUrl/supportUrl cannot be edited at this time` (прогон `52949429513`).
+- Ссылки в карточке App Store обновятся только с новой версией (1.0.1) после проверки;
+  для неё достаточно запустить `ASC store` с `mode=urls` (или `mode=metadata`) и отправить версию.

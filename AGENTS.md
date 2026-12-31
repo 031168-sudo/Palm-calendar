@@ -354,6 +354,14 @@
   `.github/scripts/asc_sales.py`, vendor `86640094`); по DateBook на 31.12 загрузок пока 0
   (приложение вышло вечером 30.12, отчёты Apple запаздывают).
 
+- 31.12 (ссылки в карточке App Store): в `docs/appstore/metadata.json` адреса перенесены
+  с GitHub Pages на `https://alfanomy.ru/datebook/` (политика, поддержка, сайт; RU и EN),
+  в `asc_store.py` добавлен режим `urls`, в `asc-store.yml` — вариант `urls`. Прогон
+  `52949429513` не смог обновить живую версию 1.0: Apple вернул `privacyPolicyUrl cannot be
+  modified in the current state` и `marketingUrl/supportUrl cannot be edited at this time`.
+  В карточке App Store (и на странице приложения) пока остаются старые ссылки на GitHub Pages;
+  чтобы их поменять, нужна новая версия (1.0.1) с отправкой на проверку Apple.
+
 ## Что обсуждали, но не делали / отложено
 
 - MAX: чат по номеру открыть нельзя (нет такой ссылки); вариант с ручной ссылкой max.ru/u/… — отложен.
