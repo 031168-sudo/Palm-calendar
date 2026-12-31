@@ -5,13 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Что обновить: metadata, screenshots, build, review, previews, submit, beta_review или all"
+        description: "Что обновить: metadata, urls, screenshots, build, review, previews, submit, beta_review или all"
         required: true
         default: all
         type: choice
         options:
           - all
           - metadata
+          - urls
           - screenshots
           - build
           - review
@@ -47,6 +48,9 @@ jobs:
           pip3 install --quiet pyjwt cryptography requests
           if [ "$MODE" = "all" ] || [ "$MODE" = "metadata" ]; then
             python3 .github/scripts/asc_store.py metadata
+          fi
+          if [ "$MODE" = "urls" ]; then
+            python3 .github/scripts/asc_store.py urls
           fi
           if [ "$MODE" = "all" ] || [ "$MODE" = "screenshots" ]; then
             python3 .github/scripts/asc_store.py screenshots shots_final

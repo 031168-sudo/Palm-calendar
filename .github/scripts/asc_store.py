@@ -182,6 +182,34 @@ def update_metadata():
             print("versionLoc create", loc, "ok" if res else "fail")
 
 
+def update_urls():
+    """Обновляет только ссылки (политика, поддержка, сайт) — можно и для опубликованной версии."""
+    aid = app_id()
+    info, ilocs, _ = get_app_info(aid)
+    for loc, data in META["urls"].items():
+        existing = next((x for x in ilocs.values() if x["attributes"].get("locale") == loc), None)
+        if not existing:
+            print("appInfoLoc not found", loc)
+            continue
+        res = patch(f"/v1/appInfoLocalizations/{existing['id']}", "appInfoLocalizations",
+                    existing["id"], {"privacyPolicyUrl": data["privacy"]})
+        print("privacy", loc, data["privacy"], "ok" if res else "fail")
+
+    ver = find_version(aid)
+    vid = ver["id"]
+    r = requests.get(BASE + f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations",
+                     headers={"Authorization": "Bearer " + TOKEN}, params={"limit": 50})
+    vloc = {x["attributes"]["locale"]: x for x in r.json().get("data", [])}
+    for loc, data in META["urls"].items():
+        existing = vloc.get(loc)
+        if not existing:
+            print("versionLoc not found", loc)
+            continue
+        res = patch(f"/v1/appStoreVersionLocalizations/{existing['id']}", "appStoreVersionLocalizations",
+                    existing["id"], {"supportUrl": data["support"], "marketingUrl": data["marketing"]})
+        print("support/marketing", loc, data["support"], data["marketing"], "ok" if res else "fail")
+
+
 def upload_file(url, data, headers):
     r = requests.put(url, headers=headers, data=data)
     if r.status_code >= 300:
@@ -469,6 +497,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "metadata"
     if cmd == "metadata":
         update_metadata()
+    elif cmd == "urls":
+        update_urls()
     elif cmd == "screenshots":
         upload_screenshots(sys.argv[2])
     elif cmd == "build":

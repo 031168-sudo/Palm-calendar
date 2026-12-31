@@ -4,14 +4,14 @@
   "copyright": "2026 Alfanomy",
   "urls": {
     "ru": {
-      "privacy": "https://031168-sudo.github.io/Palm-calendar/privacy.html",
-      "support": "https://031168-sudo.github.io/Palm-calendar/support.html",
-      "marketing": "https://031168-sudo.github.io/Palm-calendar/"
+      "privacy": "https://alfanomy.ru/datebook/privacy.html",
+      "support": "https://alfanomy.ru/datebook/support.html",
+      "marketing": "https://alfanomy.ru/datebook/"
     },
     "en-US": {
-      "privacy": "https://031168-sudo.github.io/Palm-calendar/en/privacy.html",
-      "support": "https://031168-sudo.github.io/Palm-calendar/en/support.html",
-      "marketing": "https://031168-sudo.github.io/Palm-calendar/en/"
+      "privacy": "https://alfanomy.ru/datebook/en/privacy.html",
+      "support": "https://alfanomy.ru/datebook/en/support.html",
+      "marketing": "https://alfanomy.ru/datebook/en/"
     }
   },
   "locales": {
